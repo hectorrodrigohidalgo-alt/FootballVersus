@@ -1,0 +1,79 @@
+# FootballVersus — Historias de usuario
+
+El primer hito es elegir dos clubes y abrir la ficha correcta según la localía. Se puede probar con dos clubes de ejemplo y un solo partido programado. El orden de las historias es una propuesta de implementación. La elección de liga y proveedor sigue pendiente. [Especificación funcional](spec.md)
+
+## 1. Elegir dos clubes y abrir su ficha
+
+| ID | Historia de usuario | Cómo comprobar que está lista |
+|---|---|---|
+| 01 | Como aficionado, quiero elegir el equipo local entre los clubes de la liga seleccionada para indicar quién juega en casa. | La liga aparece preseleccionada. En móvil y escritorio puedo elegir sin escribir y reconocer al club al cerrar la lista. [Ver criterios](#hu-01-elegir-el-equipo-local) |
+| 02 | Como aficionado, quiero elegir un visitante distinto del local para completar el cruce. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. |
+| 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. |
+| 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». |
+| 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. |
+
+**Primera demo.** Programa únicamente A–B. Compara A–B, invierte la localía y compara B–A. Con esas dos acciones puedes demostrar el comportamiento central de FootballVersus antes de implementar estadísticas.
+
+### HU 01. Elegir el equipo local
+
+**Criterios de aceptación**
+
+- [ ] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** termina de cargar, **entonces** veo la única liga habilitada preseleccionada y el texto «Elige el equipo local» en el selector, sin ningún club elegido.
+- [ ] **CA-02 · Clubes disponibles.** **Dado** que hay una liga seleccionada, **cuando** abro la lista de equipos locales, **entonces** veo únicamente los clubes de la temporada actual de esa liga. Cada opción muestra el escudo a la izquierda y el nombre a la derecha. Si falta el escudo, aparece un icono de club en su lugar.
+- [ ] **CA-03 · Selección del local.** **Dado** que tengo la lista abierta en móvil o escritorio, **cuando** elijo un club sin escribir, **entonces** la lista se cierra y el selector conserva a la vista el nombre y el escudo o icono del club elegido.
+
+**Plan de implementación**
+
+- Preparar la aplicación con Next.js, React, TypeScript y Tailwind CSS.
+- Usar una liga de demostración con dos clubes en memoria, uno con escudo y otro sin él.
+- Mostrar la liga preseleccionada y el selector de equipo local en la pantalla inicial.
+- Permitir elegir el local mediante una lista cerrada, sin buscador ni campo de escritura.
+- Verificar los tres criterios con Playwright en móvil y escritorio, seleccionando ambos clubes por separado.
+
+**Fuera de alcance.** El visitante y el botón «Comparar» corresponden a la HU 02, la validación del servidor a la HU 03, la apertura de fichas a las HU 04 y 05, y la carga de datos reales desde el proveedor y su almacenamiento en base de datos a la HU 18.
+
+## 2. Consultar partidos y próximos rivales
+
+| ID | Historia de usuario | Cómo comprobar que está lista |
+|---|---|---|
+| 06 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. |
+| 07 | Como aficionado, quiero ver qué rivales le quedan a cada club después del partido que estoy analizando. | Cada calendario empieza después del encuentro seleccionado y termina con la temporada. Bajo el nombre del club, cada fila muestra únicamente fecha, escudo y nombre del rival. |
+| 08 | Como aficionado, quiero consultar los próximos rivales también al simular un cruce. | En la simulación, ambos calendarios parten del momento de la consulta. En escritorio aparecen lado a lado y en móvil uno debajo del otro. |
+| 09 | Como aficionado, quiero entender el calendario aunque falten datos. | Un rival conocido sin fecha aparece al final con «Por confirmar». Un escudo ausente se sustituye por un icono. Tras la última jornada aparece «Sin más partidos de liga programados». |
+
+## 3. Entender los antecedentes
+
+| ID | Historia de usuario | Cómo comprobar que está lista |
+|---|---|---|
+| 10 | Como aficionado, quiero ver la forma reciente de cada club para saber cómo llega. | Veo la secuencia de victorias, empates y derrotas de sus últimos cinco partidos oficiales de liga finalizados y disponibles al corte, usando el marcador en tiempo reglamentario. |
+| 11 | Como aficionado, quiero distinguir el rendimiento en casa y fuera para valorar la localía. | La ficha toma los últimos cinco en casa del local y los últimos cinco fuera del visitante. Una salida reciente del local puede cambiar su forma general sin cambiar su muestra en casa. |
+| 12 | Como aficionado, quiero saber cuándo se usan partidos de la temporada anterior. | Cada muestra se completa por separado y muestra el aporte de cada temporada y división, incluida la de origen de un ascendido. Con cuatro partidos en casa se usa uno anterior. Al terminar el quinto en casa, la siguiente ficha retira ese aviso. |
+| 13 | Como aficionado, quiero saber por qué falta un pronóstico cuando hay poco historial. | La ficha identifica la muestra incompleta, muestra su conteo y los marcadores disponibles e indica «Pronóstico pendiente por historial insuficiente». Ambos calendarios siguen visibles. |
+| 14 | Como aficionado, quiero revisar los partidos utilizados para comprobar los antecedentes. | «Ver partidos utilizados» muestra fecha, temporada, división, rival, localía y marcador de cada encuentro de la muestra elegida. |
+| 15 | Como aficionado, quiero comparar los puntos y goles por partido de ambos clubes. | Puedo reproducir los puntos por partido y los promedios de goles a favor y en contra a partir de los marcadores visibles. |
+| 16 | Como aficionado, quiero ver con qué frecuencia hubo más de 2,5 goles y marcaron ambos equipos. | Cada indicador muestra el conteo y el total. Un 2–0 no suma en ninguno y un 2–1 suma en ambos. |
+| 17 | Como aficionado, quiero ampliar los gráficos de cinco a diez partidos para explorar una muestra mayor. | Al cambiar la vista se actualizan gráficos, listado y procedencia. El pronóstico oficial conserva su muestra original de cinco. |
+
+## 4. Conectar datos reales y mantenerlos al día
+
+La elección de liga y proveedor es necesaria para este bloque. Conviene verificar que haya cinco temporadas completas de la liga principal y suficiente historial anterior, incluida la división de origen de los ascendidos, para formar las primeras muestras.
+
+| ID | Historia de usuario | Cómo comprobar que está lista |
+|---|---|---|
+| 18 | Como responsable de datos, quiero cargar clubes y encuentros reales para alimentar las pantallas. | Los selectores y calendarios leen los datos guardados. Cada partido conserva su identificador, competición, temporada, clubes, fecha, estado y marcador disponible. La clave del proveedor queda en el servidor. |
+| 19 | Como aficionado, quiero que una reprogramación se refleje en todos los calendarios. | Tras la actualización diaria, cambiar la fecha de un encuentro mueve la misma fila tanto en el calendario de liga como en el del club, sin duplicados. |
+| 20 | Como aficionado, quiero que un resultado se incorpore cuando el partido haya terminado. | Se consulta el resultado después del final previsto. Un aplazado entra en los antecedentes cuando se disputa, finaliza y se conoce su marcador. |
+| 21 | Como aficionado, quiero seguir consultando la ficha si falla el proveedor. | Al simular una caída de la API, la ficha muestra los últimos datos guardados y la fecha y hora de su actualización. |
+
+## 5. Publicar y evaluar el pronóstico
+
+| ID | Historia de usuario | Cómo comprobar que está lista |
+|---|---|---|
+| 22 | Como responsable del modelo, quiero reconstruir el Elo previo de cada club. | Al recorrer los resultados en orden, cada partido usa el Elo disponible antes de empezar. El resultado actualiza el Elo después de conocerse y un recién ascendido parte del promedio de la liga. |
+| 23 | Como responsable del modelo, quiero entrenar y ajustar la regresión logística sin usar resultados futuros. | Las temporadas 1–3 sirven para entrenar y la cuarta para ajustar y fijar la configuración. Cada ejemplo usa Elo previo, puntos y goles por partido y conteos de encuentros de la división anterior. |
+| 24 | Como responsable del modelo, quiero comprobar si el pronóstico mejora la referencia histórica antes de publicarlo. | Se recorre la quinta temporada en orden. El modelo solo se publica si su pérdida logarítmica es menor que la de usar las frecuencias de resultados conocidas en la fecha de cada pronóstico. |
+| 25 | Como aficionado, quiero ver las probabilidades de victoria local, empate y victoria visitante. | Las tres aparecen al principio de la ficha y suman el 100 %. En un cruce hipotético se calculan al consultar, con la localía elegida, y la simulación queda fuera del historial y las métricas. |
+| 26 | Como aficionado, quiero poder recuperar el pronóstico que se publicó antes de un partido oficial. | Antes del inicio quedan guardados las probabilidades, la fecha de cálculo, la versión del modelo y los partidos de cada muestra. Una actualización posterior conserva esa publicación. |
+| 27 | Como aficionado, quiero contrastar el pronóstico oficial con lo que ocurrió. | Una vez finalizado el encuentro, el historial muestra juntos el pronóstico original y el resultado real en tiempo reglamentario. |
+| 28 | Como aficionado, quiero consultar el rendimiento del modelo durante el período evaluado. | Veo el período, la cantidad de partidos evaluados, el porcentaje de aciertos y la calibración de las probabilidades. |
+| 29 | Como aficionado, quiero saber cómo rinde el modelo con clubes recién ascendidos. | Para sus primeros cinco partidos de liga veo el rendimiento por separado y cuántos pronósticos quedaron pendientes por falta de datos. |

@@ -1,0 +1,169 @@
+# FootballVersus · Guía para implementar rutas
+
+Organiza FootballVersus por funcionalidad y, dentro de cada módulo, por responsabilidad. La arquitectura propuesta es **modular por capas**. Next.js atiende las peticiones del navegador, los servicios TypeScript aplican las reglas de la aplicación y los repositorios consultan PostgreSQL mediante Drizzle. El servicio Python calcula estadísticas y pronósticos. Usa las historias como criterio de aceptación y el stack como referencia para las tecnologías. [Historias de usuario](docs/stories.md) · [Especificación funcional](docs/spec.md) · [Stack](docs/STACKS.md)
+
+## Cómo distribuir una ruta
+
+| Pieza | Responsabilidad |
+|---|---|
+| Presentación en React | Recoger la selección, llamar a Next.js y mostrar la ficha o el error devuelto. |
+| Endpoint y validador | Leer la petición como datos externos, validar su estructura y traducir el resultado del servicio a HTTP. |
+| Servicio de negocio (*Service Layer*) | Decidir qué operación corresponde y aplicar las reglas incluso cuando el cliente llama directamente al endpoint. Un servicio también puede ser invocado por una tarea programada. |
+| Repositorio (*Repository*) | Ofrecer consultas con sentido para la aplicación y encapsular el esquema, los filtros y las transacciones de Drizzle. Mantener la conexión y las credenciales en el servidor. |
+| Clientes de integración (*Adapter*) | Traducir los datos del proveedor al calendario interno y las peticiones de pronóstico al contrato de FastAPI. En Python, el endpoint delega el cálculo en funciones de negocio. |
+
+## Ruta de referencia · `POST /api/comparaciones`
+
+Esta ruta resuelve qué ficha abrir. Representa el primer hito con dos clubes y un único encuentro pendiente A–B. Los nombres de archivos de los fragmentos ilustran la organización propuesta.
+
+### Presentación
+
+El formulario conserva el orden elegido. Al recibir la respuesta, usa `tipo` para abrir la ficha y `error` para mostrar un rechazo de la selección.
+
+```typescript
+const respuesta = await fetch("/api/comparaciones", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ liga: "demo", temporada: "2026/27", local: "A", visitante: "B" }),
+});
+```
+
+### Servicio de negocio
+
+Define la operación y los datos que necesita. La pertenencia de ambos clubes se evalúa para la liga **y la temporada habilitadas**. Al invertir la localía se hace una búsqueda distinta.
+
+```typescript
+// modulos/comparacion/servicio.ts
+export type Seleccion = { liga: string; temporada: string; local: string; visitante: string };
+type Partido = { id: string; fecha: string | null };
+
+export interface Calendario {
+  clubesHabilitados(liga: string, temporada: string): Promise<string[]>;
+  proximoPendiente(seleccion: Seleccion): Promise<Partido | undefined>;
+}
+
+export async function resolverComparacion(s: Seleccion, calendario: Calendario) {
+  if (s.local === s.visitante) {
+    return { error: "El local y el visitante deben ser distintos." };
+  }
+  const clubes = await calendario.clubesHabilitados(s.liga, s.temporada);
+  if (!clubes.includes(s.local) || !clubes.includes(s.visitante)) {
+    return { error: "Selecciona clubes de la liga y temporada habilitadas." };
+  }
+  const partido = await calendario.proximoPendiente(s);
+  if (partido) {
+    return { tipo: "oficial", partidoId: partido.id, fecha: partido.fecha, ...s };
+  }
+  return { tipo: "hipotetico", ...s };
+}
+```
+
+### Validador de entrada
+
+Acepta el cuerpo HTTP como `unknown`. Devuelve solo los campos del contrato para que los datos adicionales del cliente queden fuera de la decisión de negocio y de la respuesta.
+
+```typescript
+// modulos/comparacion/validacion.ts
+import type { Seleccion } from "./servicio";
+
+function esId(valor: unknown): valor is string {
+  return typeof valor === "string" && valor.trim().length > 0;
+}
+
+export function leerSeleccion(valor: unknown): Seleccion | undefined {
+  if (valor === null || typeof valor !== "object" || Array.isArray(valor)) return;
+  const { liga, temporada, local, visitante } = valor as Record<string, unknown>;
+  if (esId(liga) && esId(temporada) && esId(local) && esId(visitante)) {
+    return { liga, temporada, local, visitante };
+  }
+}
+```
+
+### Endpoint público en Next.js
+
+Trata un JSON inválido o incompleto como `400` y una selección que infringe una regla como `422`. Ambas fichas válidas devuelven `200`. Un fallo de base de datos debe seguir la vía de errores del servidor. Devolver una simulación en ese caso ocultaría el fallo como una búsqueda válida sin coincidencias.
+
+```typescript
+// app/api/comparaciones/route.ts
+import { resolverComparacion } from "../../../modulos/comparacion/servicio";
+import { leerSeleccion } from "../../../modulos/comparacion/validacion";
+import { calendario } from "../../../modulos/comparacion/repositorio";
+
+export async function POST(request: Request) {
+  let cuerpo: unknown;
+  try {
+    cuerpo = await request.json();
+  } catch {
+    return Response.json({ error: "El cuerpo debe ser JSON válido." }, { status: 400 });
+  }
+  const seleccion = leerSeleccion(cuerpo);
+  if (!seleccion) {
+    return Response.json({ error: "Se requieren liga, temporada, local y visitante." }, { status: 400 });
+  }
+  const resultado = await resolverComparacion(seleccion, calendario);
+  return Response.json(resultado, { status: "error" in resultado ? 422 : 200 });
+}
+```
+
+### Repositorio y ORM
+
+El siguiente repositorio presupone una conexión Drizzle de servidor (`db`) y tres tablas del esquema. `temporadas` identifica una edición por liga y temporada, `inscripciones` vincula cada club con esa edición y `partidos` conserva los dos roles y una fecha opcional. Usa la misma interfaz con un calendario en memoria para probar la primera demo.
+
+```typescript
+// modulos/comparacion/repositorio.ts
+import { and, asc, eq } from "drizzle-orm";
+import { db } from "../../datos/db";
+import { inscripciones, partidos, temporadas } from "../../datos/esquema";
+import type { Calendario } from "./servicio";
+
+export const calendario: Calendario = {
+  async clubesHabilitados(liga, temporada) {
+    const filas = await db.select({ club: inscripciones.club })
+      .from(inscripciones)
+      .innerJoin(temporadas, and(
+        eq(inscripciones.liga, temporadas.liga),
+        eq(inscripciones.temporada, temporadas.temporada),
+      ))
+      .where(and(
+        eq(temporadas.liga, liga),
+        eq(temporadas.temporada, temporada),
+        eq(temporadas.habilitada, true),
+      ));
+    return filas.map((fila) => fila.club);
+  },
+
+  async proximoPendiente(s) {
+    const [partido] = await db.select({ id: partidos.id, fecha: partidos.fecha })
+      .from(partidos)
+      .where(and(
+        eq(partidos.liga, s.liga), eq(partidos.temporada, s.temporada),
+        eq(partidos.local, s.local), eq(partidos.visitante, s.visitante),
+        eq(partidos.estado, "pendiente"),
+      ))
+      .orderBy(asc(partidos.fecha), asc(partidos.id))
+      .limit(1);
+    if (partido) return { id: partido.id, fecha: partido.fecha?.toISOString() ?? null };
+  },
+};
+```
+
+En este ejemplo, la columna `fecha` se lee como `Date | null`. Una fila con fecha pendiente sigue siendo un partido oficial y la interfaz muestra «Por confirmar». La ausencia de fila da lugar a un cruce hipotético.
+
+## Rutas de fichas, pronósticos y sincronización
+
+- **Ficha oficial.** Next.js recupera el partido y el pronóstico publicado. Una tarea previa al inicio pide el cálculo a Python y guarda en una transacción las probabilidades, la fecha de cálculo, la versión del modelo y los partidos de cada muestra. Conserva esa publicación en los reintentos. La consulta posterior combina la publicación con el resultado final. Ampliar los gráficos a diez partidos solo afecta a la vista.
+- **Ficha hipotética.** Next.js fija el corte en el momento de la consulta y envía a Python los clubes, la localía y el historial. FastAPI valida el contrato y delega en el servicio de pronóstico. Devuelve probabilidades y muestras, o la muestra incompleta con su conteo y marcadores. La ficha conserva ambos calendarios. Las métricas del modelo incluyen únicamente pronósticos oficiales.
+- **Calendarios.** En la ficha oficial, lista los rivales posteriores al encuentro seleccionado hasta el fin de temporada. En la hipotética, cuenta desde la consulta. Ordena los partidos con fecha y coloca al final los rivales conocidos con fecha por confirmar.
+- **Sincronización.** La tarea de Node.js llama al servicio de sincronización. Su adaptador normaliza los datos del proveedor y el repositorio actualiza por proveedor e identificador externo. Una reprogramación modifica el mismo encuentro. Registra cuándo se conoció el marcador para reconstruir los antecedentes al corte. Las rutas de lectura sirven los datos guardados y la hora de actualización.
+- **Cálculo en Python.** Comparte la selección de muestras y el cálculo de variables entre entrenamiento e inferencia. Aplica *Strategy* al comparar modelos con las mismas entradas y el mismo corte temporal. El endpoint conserva el mismo contrato al cambiar el modelo.
+
+## Comprobaciones de aceptación
+
+| Caso con un solo partido pendiente A–B | Resultado observable |
+|---|---|
+| Elegir A local y B visitante | `200`, ficha oficial con el identificador del partido, incluso si su fecha es nula. |
+| Elegir B local y A visitante | `200`, ficha hipotética con B como local. |
+| Repetir un club, elegir una liga deshabilitada o un club ajeno a esa temporada | `422`, también al llamar directamente al endpoint. |
+| Enviar JSON inválido u omitir el visitante | `400`. |
+
+Usa Vitest para estas reglas y el contrato HTTP, Playwright para recorrer A–B y B–A desde el selector, y pytest para verificar la selección de resultados conocidos al corte. [Criterios funcionales](docs/stories.md)
