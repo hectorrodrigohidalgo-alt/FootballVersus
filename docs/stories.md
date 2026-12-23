@@ -18,9 +18,9 @@ El primer hito es elegir dos clubes y abrir la ficha correcta según la localía
 
 **Criterios de aceptación**
 
-- [ ] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** termina de cargar, **entonces** veo la única liga habilitada preseleccionada y el texto «Elige el equipo local» en el selector, sin ningún club elegido.
-- [ ] **CA-02 · Clubes disponibles.** **Dado** que hay una liga seleccionada, **cuando** abro la lista de equipos locales, **entonces** veo únicamente los clubes de la temporada actual de esa liga. Cada opción muestra el escudo a la izquierda y el nombre a la derecha. Si falta el escudo, aparece un icono de club en su lugar.
-- [ ] **CA-03 · Selección del local.** **Dado** que tengo la lista abierta en móvil o escritorio, **cuando** elijo un club sin escribir, **entonces** la lista se cierra y el selector conserva a la vista el nombre y el escudo o icono del club elegido.
+- [x] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** termina de cargar, **entonces** veo la única liga habilitada preseleccionada y el texto «Elige el equipo local» en el selector, sin ningún club elegido.
+- [x] **CA-02 · Clubes disponibles.** **Dado** que hay una liga seleccionada, **cuando** abro la lista de equipos locales, **entonces** veo únicamente los clubes de la temporada actual de esa liga. Cada opción muestra el escudo a la izquierda y el nombre a la derecha. Si falta el escudo, aparece un icono de club en su lugar.
+- [x] **CA-03 · Selección del local.** **Dado** que tengo la lista abierta en móvil o escritorio, **cuando** elijo un club sin escribir, **entonces** la lista se cierra y el selector conserva a la vista el nombre y el escudo o icono del club elegido.
 
 **Plan de implementación**
 
