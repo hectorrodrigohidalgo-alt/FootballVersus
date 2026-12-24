@@ -1,19 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import type { Club } from "../tipos/club";
-
-function IdentidadClub({ club }: { club: Club }) {
-  return (
-    <>
-      <img
-        src={club.escudo ?? "/club.svg"}
-        width="26"
-        height="26"
-        alt=""
-      />
-      <span>{club.nombre}</span>
-    </>
-  );
-}
+import { IdentidadClub } from "./identidad-club";
 
 type SelectorEquipoProps = {
   rol: "local" | "visitante";

@@ -2,7 +2,7 @@ import type { Calendario, Seleccion } from "../tipos/comparacion";
 
 export async function validarComparacion(
   seleccion: Seleccion,
-  calendario: Calendario,
+  calendario: Pick<Calendario, "clubesHabilitados">,
 ) {
   const { liga, temporada, local, visitante } = seleccion;
   if (local === visitante) {

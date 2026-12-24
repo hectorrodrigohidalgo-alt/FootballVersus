@@ -17,13 +17,24 @@ function enviar(body: string) {
 }
 
 test.each([
-  seleccion,
-  { ...seleccion, local: "sur", visitante: "norte" },
-])("200 conserva $local de local y descarta campos ajenos", async (cruce) => {
-  const cuerpo = { ...cruce, tipo: "oficial", partidoId: "1", error: true };
-  const respuesta = await enviar(JSON.stringify(cuerpo));
+  {
+    cruce: seleccion,
+    tipo: "oficial",
+    datos: { partidoId: "demo-norte-sur", fecha: "2027-01-15T21:00:00.000Z" },
+  },
+  {
+    cruce: { ...seleccion, local: "sur", visitante: "norte" },
+    tipo: "hipotetico",
+    datos: {},
+  },
+])("200 resuelve el cruce $tipo según el calendario", async ({
+  cruce, tipo, datos,
+}) => {
+  const respuesta = await enviar(JSON.stringify({
+    ...cruce, tipo: "oficial", partidoId: "1", fecha: null, error: true,
+  }));
   expect(respuesta.status).toBe(200);
-  expect(await respuesta.json()).toEqual(cruce);
+  expect(await respuesta.json()).toEqual({ ...cruce, tipo, ...datos });
 });
 
 test.each([

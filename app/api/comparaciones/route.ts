@@ -1,7 +1,7 @@
 import { calendarioDemo } from "../../../modulos/comparacion/mocks/liga-demo";
 import {
-  validarComparacion,
-} from "../../../modulos/comparacion/servicios/validar-comparacion";
+  resolverComparacion,
+} from "../../../modulos/comparacion/servicios/resolver-comparacion";
 import {
   leerSeleccion,
 } from "../../../modulos/comparacion/validaciones/leer-seleccion";
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     return Response.json({ error }, { status: 400 });
   }
 
-  const resultado = await validarComparacion(seleccion, calendarioDemo);
+  const resultado = await resolverComparacion(seleccion, calendarioDemo);
   const status = "error" in resultado ? 422 : 200;
   return Response.json(resultado, { status });
 }

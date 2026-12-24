@@ -9,7 +9,7 @@ const seleccion = {
   visitante: "sur",
 };
 
-const calendario: Calendario = {
+const calendario: Pick<Calendario, "clubesHabilitados"> = {
   async clubesHabilitados(liga, temporada) {
     if (liga === "segunda") return ["sur", "centro"];
     if (temporada === "2025/26") return ["norte", "centro"];

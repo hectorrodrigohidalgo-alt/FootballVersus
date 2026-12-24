@@ -22,7 +22,7 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 | 01 | Como aficionado, quiero elegir el equipo local entre los clubes de la liga seleccionada para indicar quién juega en casa. | La liga aparece preseleccionada. En móvil y escritorio puedo elegir sin escribir y reconocer al club al cerrar la lista. [Ver criterios](#hu-01-elegir-el-equipo-local) |
 | 02 | Como aficionado, quiero elegir un equipo visitante distinto del local para completar el cruce que deseo comparar. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. [Ver criterios](#hu-02-elegir-el-equipo-visitante) |
 | 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas para evitar cruces inválidos. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. [Ver criterios](#hu-03-validar-los-clubes-de-la-comparación) |
-| 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». |
+| 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía para consultar cuándo se enfrentarán. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». «Volver» recupera la selección. [Ver criterios](#hu-04-abrir-el-próximo-partido-oficial) |
 | 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. |
 
 **Primera demo.** Programa únicamente A–B. Compara A–B, invierte la localía y compara B–A. Con esas dos acciones puedes demostrar el comportamiento central de FootballVersus antes de implementar estadísticas.
@@ -80,6 +80,24 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 - Probar las reglas y las respuestas HTTP con Vitest y el formulario en móvil y escritorio con Playwright.
 
 **Fuera de alcance.** Buscar partidos y abrir fichas oficiales o hipotéticas (HU 04 y 05), así como integrar el proveedor y la base de datos (HU 18).
+
+### HU 04. Abrir el próximo partido oficial
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Partido con fecha.** **Dado** que Atlético Norte tiene un partido pendiente en casa contra Deportivo Sur, **cuando** selecciono ambos equipos en ese orden y pulso «Comparar», **entonces** la ficha «Partido oficial» reemplaza al formulario en la misma pantalla. Veo la liga, la temporada, los clubes con sus escudos o iconos, su localía y la fecha y hora del encuentro.
+- [x] **CA-02 · Fecha por confirmar.** **Dado** que el encuentro pendiente todavía no tiene fecha asignada, **cuando** abro su ficha, **entonces** veo «Partido oficial» y «Por confirmar».
+- [x] **CA-03 · Volver al selector.** **Dado** que estoy consultando la ficha oficial, **cuando** pulso «Volver», **entonces** reaparece el formulario con ambos clubes seleccionados y puedo modificar la comparación sin recargar la página ni cambiar de dirección.
+
+**Plan de implementación**
+
+- Programar en memoria un único partido pendiente con Atlético Norte como local y Deportivo Sur como visitante.
+- Reutilizar la validación de la HU 03 y buscar el próximo partido pendiente de la liga y temporada con esa localía. Priorizar la fecha confirmada más próxima.
+- Devolver el tipo de cruce y, para un partido oficial, su identificador y su fecha junto con la selección.
+- Alternar entre el formulario y la ficha oficial en la misma pantalla y conservar la selección al pulsar «Volver».
+- Verificar las reglas y el contrato HTTP con Vitest y recorrer la ficha en móvil y escritorio con Playwright, incluida la comprobación de que invertir la localía nunca abre el mismo partido.
+
+**Fuera de alcance.** La ficha hipotética (HU 05), los calendarios de próximos rivales, las estadísticas, los pronósticos y la integración con PostgreSQL y proveedores reales (HU 18).
 
 ## 2. Consultar partidos y próximos rivales
 

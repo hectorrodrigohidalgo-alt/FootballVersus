@@ -1,9 +1,12 @@
 # FootballVersus
 
 En «Comparar equipos» puedes elegir el local y el visitante de la liga de
-demostración 2026/27. Los dos clubes se cargan en memoria. Al pulsar
-«Comparar», el servidor valida la selección y el formulario muestra la
-confirmación o el motivo del rechazo. Las fichas quedan para las HU 04 y 05.
+demostración 2026/27. El calendario en memoria tiene un solo partido
+pendiente, Atlético Norte como local y Deportivo Sur como visitante.
+Al pulsar «Comparar» se abre la ficha oficial con la fecha y hora de
+Santiago o «Por confirmar» si aún no hay fecha. «Volver» recupera los
+dos clubes elegidos. Al invertir la localía, el formulario confirma la
+selección. La ficha hipotética queda para la HU 05.
 
 `POST /api/comparaciones` acepta, por ejemplo, este cuerpo JSON
 
@@ -11,7 +14,10 @@ confirmación o el motivo del rechazo. Las fichas quedan para las HU 04 y 05.
 { "liga": "demo", "temporada": "2026/27", "local": "norte", "visitante": "sur" }
 ```
 
-Una selección válida devuelve los cuatro identificadores con estado 200.
+Una selección válida devuelve los cuatro identificadores con estado 200
+y el campo `tipo`. Si hay un partido pendiente con esa localía, el tipo
+es `oficial` y la respuesta incluye `partidoId` y `fecha` (ISO 8601 o
+`null`). Si no lo hay, el tipo es `hipotetico`.
 El servidor devuelve 400 si el JSON o los campos son inválidos y 422 si
 se repite un club o la pareja no pertenece a la edición habilitada.
 
@@ -28,6 +34,6 @@ Para verificar el proyecto, ejecuta `npm.cmd run typecheck` y `npm.cmd run build
 Para probar el cambio de local, las reglas de selección y el contrato
 HTTP, ejecuta `npx.cmd vitest run modulos`.
 
-Para comprobar las HU 01 a 03 en escritorio y móvil, instala Chromium con
+Para comprobar las HU 01 a 04 en escritorio y móvil, instala Chromium con
 `npx.cmd playwright install chromium` y ejecuta `npm.cmd run test:e2e`.
 Playwright inicia su propio servidor de desarrollo en el puerto 3100.
