@@ -21,7 +21,7 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 |---|---|---|
 | 01 | Como aficionado, quiero elegir el equipo local entre los clubes de la liga seleccionada para indicar quién juega en casa. | La liga aparece preseleccionada. En móvil y escritorio puedo elegir sin escribir y reconocer al club al cerrar la lista. [Ver criterios](#hu-01-elegir-el-equipo-local) |
 | 02 | Como aficionado, quiero elegir un equipo visitante distinto del local para completar el cruce que deseo comparar. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. [Ver criterios](#hu-02-elegir-el-equipo-visitante) |
-| 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. |
+| 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas para evitar cruces inválidos. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. [Ver criterios](#hu-03-validar-los-clubes-de-la-comparación) |
 | 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». |
 | 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. |
 
@@ -62,6 +62,24 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 - Verificar los tres criterios con Playwright en móvil y escritorio, conservando las pruebas de la HU 01.
 
 **Fuera de alcance.** La acción al pulsar «Comparar», la validación del servidor (HU 03), la apertura de fichas oficiales e hipotéticas (HU 04 y HU 05) y la integración con proveedores y base de datos (HU 18).
+
+### HU 03. Validar los clubes de la comparación
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Pareja válida.** **Dado** que ambos clubes son distintos y están inscritos en la liga y temporada habilitadas, **cuando** pulso «Comparar» o envío la selección directamente, **entonces** el servidor la acepta (200) y conserva el orden de local y visitante. El formulario confirma la selección.
+- [x] **CA-02 · Cruce inválido.** **Dado** que se repite un club, la liga o temporada está deshabilitada o alguno de los clubes no pertenece a esa edición, **cuando** envío la selección incluso directamente al servidor, **entonces** recibo un rechazo (422) con el motivo. El formulario muestra el error y permite volver a intentarlo.
+- [x] **CA-03 · Petición incorrecta.** **Dado** un cuerpo con JSON inválido o con alguno de los cuatro identificadores ausente, vacío o de tipo incorrecto, **cuando** envío la petición, **entonces** el servidor devuelve un error de formato (400).
+
+**Plan de implementación**
+
+- Usar la misma liga de demostración y sus inscripciones en el selector y en el servidor.
+- Comprobar el formato de la solicitud y aceptar solo los identificadores de liga, temporada, local y visitante.
+- Validar que los clubes sean distintos y pertenezcan a la edición habilitada.
+- Enviar la selección al pulsar «Comparar» y mostrar la confirmación o el error.
+- Probar las reglas y las respuestas HTTP con Vitest y el formulario en móvil y escritorio con Playwright.
+
+**Fuera de alcance.** Buscar partidos y abrir fichas oficiales o hipotéticas (HU 04 y 05), así como integrar el proveedor y la base de datos (HU 18).
 
 ## 2. Consultar partidos y próximos rivales
 

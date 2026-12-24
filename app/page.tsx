@@ -53,7 +53,11 @@ export default function Home() {
                 </select>
               </div>
             </div>
-            <FormularioEquipos clubes={ligaDemo.clubes} />
+            <FormularioEquipos
+              liga={ligaDemo.id}
+              temporada={ligaDemo.temporada}
+              clubes={ligaDemo.clubes}
+            />
           </form>
         </section>
       </main>

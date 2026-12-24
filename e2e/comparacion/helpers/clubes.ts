@@ -1,8 +1,8 @@
 import { expect, type Locator } from "playwright/test";
 
 export const clubes = [
-  { nombre: "Atlético Norte", imagen: "/atletico-norte.svg" },
-  { nombre: "Deportivo Sur", imagen: "/club.svg" },
+  { id: "norte", nombre: "Atlético Norte", imagen: "/atletico-norte.svg" },
+  { id: "sur", nombre: "Deportivo Sur", imagen: "/club.svg" },
 ];
 
 type ClubEsperado = (typeof clubes)[number];
