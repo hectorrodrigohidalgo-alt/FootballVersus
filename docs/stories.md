@@ -2,12 +2,25 @@
 
 El primer hito es elegir dos clubes y abrir la ficha correcta según la localía. Se puede probar con dos clubes de ejemplo y un solo partido programado. El orden de las historias es una propuesta de implementación. La elección de liga y proveedor sigue pendiente. [Especificación funcional](spec.md)
 
+## Convenciones para todas las historias
+
+Antes de preparar o implementar cada historia, consulta la guía de
+[organización de módulos y archivos](../AGENTS.md#organización-de-módulos-y-archivos)
+y revisa el código existente de la funcionalidad.
+
+Al detallar una historia, sigue el formato de las HU 01 y 02.
+
+1. **Historia de usuario.** Indica en la tabla quién necesita qué y para qué.
+2. **Criterios de aceptación.** Describe cada resultado observable con «Dado», «Cuando» y «Entonces». Marca la casilla solo después de verificarlo.
+3. **Plan de implementación.** Resume en un máximo de cinco puntos los cambios y las pruebas, sin incluir código ni nombres de archivo.
+4. **Fuera de alcance.** Indica qué queda pendiente para otras historias.
+
 ## 1. Elegir dos clubes y abrir su ficha
 
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
 | 01 | Como aficionado, quiero elegir el equipo local entre los clubes de la liga seleccionada para indicar quién juega en casa. | La liga aparece preseleccionada. En móvil y escritorio puedo elegir sin escribir y reconocer al club al cerrar la lista. [Ver criterios](#hu-01-elegir-el-equipo-local) |
-| 02 | Como aficionado, quiero elegir un visitante distinto del local para completar el cruce. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. |
+| 02 | Como aficionado, quiero elegir un equipo visitante distinto del local para completar el cruce que deseo comparar. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. [Ver criterios](#hu-02-elegir-el-equipo-visitante) |
 | 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. |
 | 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». |
 | 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. |
@@ -31,6 +44,24 @@ El primer hito es elegir dos clubes y abrir la ficha correcta según la localía
 - Verificar los tres criterios con Playwright en móvil y escritorio, seleccionando ambos clubes por separado.
 
 **Fuera de alcance.** El visitante y el botón «Comparar» corresponden a la HU 02, la validación del servidor a la HU 03, la apertura de fichas a las HU 04 y 05, y la carga de datos reales desde el proveedor y su almacenamiento en base de datos a la HU 18.
+
+### HU 02. Elegir el equipo visitante
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** todavía no he elegido el equipo local, **entonces** veo el selector de visitante deshabilitado con el texto «Elige el equipo visitante» y el botón «Comparar» deshabilitado.
+- [x] **CA-02 · Selección del visitante.** **Dado** que he elegido el equipo local, **cuando** abro el selector de visitante, **entonces** veo únicamente los demás clubes de la liga y temporada seleccionadas, con el escudo o icono a la izquierda y el nombre a la derecha. «Comparar» sigue deshabilitado hasta que elijo un visitante sin escribir. Al elegirlo, la lista se cierra, el selector conserva el nombre y el escudo o icono del club y se habilita «Comparar».
+- [x] **CA-03 · Cambio de local.** **Dado** que tengo ambos equipos seleccionados, **cuando** elijo como nuevo local al visitante actual, **entonces** se limpia la selección del visitante y se deshabilita «Comparar» hasta que elija otro visitante. Si el nuevo local es distinto del visitante, se conserva la selección y «Comparar» sigue habilitado.
+
+**Plan de implementación**
+
+- Reutilizar el selector de la HU 01 para ambos equipos.
+- Centralizar las selecciones de local y visitante en el formulario.
+- Excluir al equipo local de las opciones del visitante.
+- Habilitar «Comparar» únicamente cuando haya dos clubes distintos seleccionados.
+- Verificar los tres criterios con Playwright en móvil y escritorio, conservando las pruebas de la HU 01.
+
+**Fuera de alcance.** La acción al pulsar «Comparar», la validación del servidor (HU 03), la apertura de fichas oficiales e hipotéticas (HU 04 y HU 05) y la integración con proveedores y base de datos (HU 18).
 
 ## 2. Consultar partidos y próximos rivales
 

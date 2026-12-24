@@ -22,7 +22,7 @@ body {
 }
 
 main {
-  padding-block: clamp(24px, 9vh, 104px) 120px;
+  padding-block: clamp(24px, 5vh, 80px);
 }
 
 .tarjeta {
@@ -31,7 +31,7 @@ main {
 
 .portada {
   background: #1549e2 url("/portada.svg") right center / cover no-repeat;
-  min-height: clamp(132px, 30vw, 180px);
+  min-height: clamp(132px, min(30vw, 20vh), 180px);
   padding-left: clamp(24px, 6vw, 40px);
   font-size: clamp(32px, 7.6vw, 48px);
   font-weight: 750;
@@ -57,8 +57,36 @@ label {
   text-align: left;
 }
 
-.campo:hover {
+.campo:enabled:hover {
   border-color: #8599bd;
+}
+
+.campo:disabled {
+  cursor: not-allowed;
+  background-color: #f5f7fb;
+  border-color: #e1e6ef;
+}
+
+.comparar {
+  height: 3.25rem;
+  background: #1854ed;
+  color: white;
+  cursor: pointer;
+}
+
+.comparar:enabled:hover {
+  background: #143fc1;
+}
+
+.comparar:focus-visible {
+  outline: 3px solid #1854ed;
+  outline-offset: 3px;
+}
+
+.comparar:disabled {
+  background: #e4eaf3;
+  color: #52637d;
+  cursor: not-allowed;
 }
 
 .campo:focus-visible,
@@ -75,6 +103,7 @@ label {
 }
 
 .opciones {
+  z-index: 1;
   border: 1px solid #dce3ef;
   box-shadow: 0 10px 28px #19345b1c;
 }

@@ -1,7 +1,5 @@
-"use client";
-
 import { useState, type KeyboardEvent } from "react";
-import type { Club } from "./liga-demo";
+import type { Club } from "../tipos/club";
 
 function IdentidadClub({ club }: { club: Club }) {
   return (
@@ -17,18 +15,32 @@ function IdentidadClub({ club }: { club: Club }) {
   );
 }
 
-export function SelectorLocal({ clubes }: { clubes: Club[] }) {
-  const [local, elegir] = useState<Club>();
-  const [activo, activar] = useState<number | null>(null);
-  const abierto = activo !== null;
+type SelectorEquipoProps = {
+  rol: "local" | "visitante";
+  clubes: Club[];
+  elegido?: Club;
+  onSeleccionar: (club: Club) => void;
+};
+
+export function SelectorEquipo({
+  rol,
+  clubes,
+  elegido,
+  onSeleccionar,
+}: SelectorEquipoProps) {
+  const [indiceActivo, setIndiceActivo] = useState<number | null>(null);
+  const abierto = indiceActivo !== null;
+  const etiqueta = `etiqueta-${rol}`;
+  const lista = `clubes-${rol}`;
 
   function abrir() {
-    activar(local ? clubes.indexOf(local) : 0);
+    const indice = clubes.findIndex((club) => club.id === elegido?.id);
+    setIndiceActivo(Math.max(0, indice));
   }
 
   function seleccionar(club: Club) {
-    elegir(club);
-    activar(null);
+    onSeleccionar(club);
+    setIndiceActivo(null);
   }
 
   function manejarTecla(evento: KeyboardEvent<HTMLButtonElement>) {
@@ -39,22 +51,22 @@ export function SelectorLocal({ clubes }: { clubes: Club[] }) {
         if (!abierto) abrir();
         else {
           const paso = evento.key === "ArrowDown" ? 1 : -1;
-          activar(Math.max(0, Math.min(activo + paso, ultima)));
+          setIndiceActivo(Math.max(0, Math.min(indiceActivo + paso, ultima)));
         }
         break;
       case "Home":
-        activar(0);
+        setIndiceActivo(0);
         break;
       case "End":
-        activar(ultima);
+        setIndiceActivo(ultima);
         break;
       case "Enter":
       case " ":
-        if (abierto) seleccionar(clubes[activo]);
+        if (abierto) seleccionar(clubes[indiceActivo]);
         else abrir();
         break;
       case "Escape":
-        activar(null);
+        setIndiceActivo(null);
         break;
       default:
         return;
@@ -64,26 +76,29 @@ export function SelectorLocal({ clubes }: { clubes: Club[] }) {
 
   return (
     <div className="relative">
-      <label id="etiqueta-local" htmlFor="local">Equipo local</label>
+      <label id={etiqueta} htmlFor={rol}>Equipo {rol}</label>
       <button
-        id="local"
+        id={rol}
         type="button"
+        disabled={clubes.length === 0}
         className="campo flex items-center gap-3 pl-4"
         role="combobox"
         aria-expanded={abierto}
-        aria-controls="clubes"
-        aria-labelledby="etiqueta-local"
-        aria-activedescendant={abierto ? clubes[activo].id : undefined}
+        aria-controls={lista}
+        aria-labelledby={etiqueta}
+        aria-activedescendant={
+          abierto ? `${rol}-${clubes[indiceActivo].id}` : undefined
+        }
         onClick={(evento) => {
           evento.currentTarget.focus();
-          if (abierto) activar(null);
+          if (abierto) setIndiceActivo(null);
           else abrir();
         }}
         onKeyDown={manejarTecla}
-        onBlur={() => activar(null)}
+        onBlur={() => setIndiceActivo(null)}
       >
-        {local ? (
-          <IdentidadClub club={local} />
+        {elegido ? (
+          <IdentidadClub club={elegido} />
         ) : (
           <>
             <svg
@@ -93,31 +108,31 @@ export function SelectorLocal({ clubes }: { clubes: Club[] }) {
             >
               <path d="M13 2 4 5v6q0 8 9 13 9-5 9-13V5Z" />
             </svg>
-            <span className="text-slate-500">Elige el equipo local</span>
+            <span className="text-slate-500">Elige el equipo {rol}</span>
           </>
         )}
       </button>
       <ul
         hidden={!abierto}
-        id="clubes"
+        id={lista}
         role="listbox"
-        aria-labelledby="etiqueta-local"
+        aria-labelledby={etiqueta}
         className="opciones absolute mt-2 w-full rounded-2xl bg-white p-1.5"
         onMouseDown={(evento) => evento.preventDefault()}
       >
         {clubes.map((club, indice) => (
           <li
             key={club.id}
-            id={club.id}
+            id={`${rol}-${club.id}`}
             role="option"
-            aria-selected={club === local}
+            aria-selected={club.id === elegido?.id}
             className="flex cursor-pointer items-center gap-3 rounded-xl p-3"
-            data-activo={activo === indice}
-            onMouseMove={() => activar(indice)}
+            data-activo={indiceActivo === indice}
+            onMouseMove={() => setIndiceActivo(indice)}
             onClick={() => seleccionar(club)}
           >
             <IdentidadClub club={club} />
-            {local === club && (
+            {club.id === elegido?.id && (
               <span aria-hidden="true" className="ml-auto text-blue-600">
                 ✓
               </span>

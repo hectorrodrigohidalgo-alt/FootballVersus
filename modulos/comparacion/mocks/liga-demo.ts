@@ -1,8 +1,4 @@
-export type Club = {
-  id: string;
-  nombre: string;
-  escudo?: string;
-};
+import type { Club } from "../tipos/club";
 
 export const ligaDemo = {
   nombre: "Liga de demostración",

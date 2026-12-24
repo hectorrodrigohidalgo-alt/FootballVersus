@@ -1,5 +1,7 @@
-import { ligaDemo } from "../modulos/comparacion/liga-demo";
-import { SelectorLocal } from "../modulos/comparacion/selector-local";
+import {
+  FormularioEquipos,
+} from "../modulos/comparacion/componentes/formulario-equipos";
+import { ligaDemo } from "../modulos/comparacion/mocks/liga-demo";
 
 export default function Home() {
   return (
@@ -34,7 +36,7 @@ export default function Home() {
           <h1 className="portada flex items-center rounded-t-3xl text-white">
             Comparar <br />equipos
           </h1>
-          <div className="grid gap-6 p-6 sm:gap-7 sm:p-10">
+          <form className="grid gap-5 p-6 sm:px-10 sm:py-8">
             <div>
               <label htmlFor="liga">Liga</label>
               <div className="relative">
@@ -51,8 +53,8 @@ export default function Home() {
                 </select>
               </div>
             </div>
-            <SelectorLocal clubes={ligaDemo.clubes} />
-          </div>
+            <FormularioEquipos clubes={ligaDemo.clubes} />
+          </form>
         </section>
       </main>
     </>
