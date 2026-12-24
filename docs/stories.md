@@ -23,7 +23,7 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 | 02 | Como aficionado, quiero elegir un equipo visitante distinto del local para completar el cruce que deseo comparar. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. [Ver criterios](#hu-02-elegir-el-equipo-visitante) |
 | 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas para evitar cruces inválidos. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. [Ver criterios](#hu-03-validar-los-clubes-de-la-comparación) |
 | 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía para consultar cuándo se enfrentarán. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». «Volver» recupera la selección. [Ver criterios](#hu-04-abrir-el-próximo-partido-oficial) |
-| 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. |
+| 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida para comparar a ambos clubes en ese escenario. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. [Ver criterios](#hu-05-abrir-un-cruce-hipotético) |
 
 **Primera demo.** Programa únicamente A–B. Compara A–B, invierte la localía y compara B–A. Con esas dos acciones puedes demostrar el comportamiento central de FootballVersus antes de implementar estadísticas.
 
@@ -98,6 +98,24 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 - Verificar las reglas y el contrato HTTP con Vitest y recorrer la ficha en móvil y escritorio con Playwright, incluida la comprobación de que invertir la localía nunca abre el mismo partido.
 
 **Fuera de alcance.** La ficha hipotética (HU 05), los calendarios de próximos rivales, las estadísticas, los pronósticos y la integración con PostgreSQL y proveedores reales (HU 18).
+
+### HU 05. Abrir un cruce hipotético
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Cruce hipotético.** **Dado** que el único partido pendiente es Atlético Norte contra Deportivo Sur, **cuando** elijo Deportivo Sur como local y Atlético Norte como visitante y pulso «Comparar», **entonces** se abre la ficha «Cruce hipotético» en la misma pantalla.
+- [x] **CA-02 · Información de la ficha.** **Dado** que estoy consultando un cruce hipotético, **cuando** veo la ficha, **entonces** veo el título «Cruce hipotético», la liga, la temporada y ambos clubes con sus escudos o iconos y su localía. Se omite completamente el bloque de fecha.
+- [x] **CA-03 · Volver al selector.** **Dado** que estoy consultando la ficha hipotética, **cuando** pulso «Volver», **entonces** recupero ambos clubes seleccionados y puedo invertir la localía y abrir la ficha oficial sin recargar la página ni cambiar de dirección.
+
+**Plan de implementación**
+
+- Reutilizar la resolución de cruces y el contrato HTTP existentes.
+- Compartir la presentación de ambas fichas mediante un único componente.
+- Mostrar el título correspondiente al tipo de cruce y reservar el bloque de fecha para la ficha oficial.
+- Conservar la selección al volver y actualizar la documentación de la primera demo.
+- Verificar las reglas con Vitest y recorrer ambas fichas con Playwright en móvil y escritorio.
+
+**Fuera de alcance.** Los calendarios de próximos rivales, los antecedentes, las estadísticas, los pronósticos y la integración con datos reales.
 
 ## 2. Consultar partidos y próximos rivales
 

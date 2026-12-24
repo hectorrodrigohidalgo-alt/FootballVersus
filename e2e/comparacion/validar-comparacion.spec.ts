@@ -3,18 +3,6 @@ import { clubes, elegirEquipos } from "./helpers/clubes";
 
 const ruta = "**/api/comparaciones";
 
-test("la localía inversa no abre el partido oficial", async ({ page }) => {
-  await page.goto("/");
-  const [norte, sur] = clubes;
-  await elegirEquipos(page, sur.nombre);
-  await page.getByRole("button", { name: "Comparar" }).click();
-  await expect(page.getByRole("status")).toHaveText(
-    `Selección válida. ${sur.nombre} recibe a ${norte.nombre}.`,
-  );
-  await expect(page.getByRole("heading", { name: "Partido oficial" }))
-    .toBeHidden();
-});
-
 test("mostrar el rechazo del servidor y permitir reintentar", async ({
   page,
 }) => {

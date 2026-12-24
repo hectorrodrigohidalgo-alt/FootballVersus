@@ -5,7 +5,7 @@ import { cambiarLocal } from "../servicios/seleccion";
 import type { Club } from "../tipos/club";
 import type { Comparacion, Seleccion } from "../tipos/comparacion";
 import type { SeleccionEquipos } from "../tipos/seleccion-equipos";
-import { FichaOficial } from "./ficha-oficial";
+import { FichaComparacion } from "./ficha-comparacion";
 import { SelectorEquipo } from "./selector-equipo";
 
 type FormularioEquiposProps = {
@@ -61,14 +61,16 @@ export function FormularioEquipos({ liga }: FormularioEquiposProps) {
     }
   }
 
-  if (estado.tipo === "oficial" && local && visitante) {
+  if (
+    local && visitante &&
+    (estado.tipo === "oficial" || estado.tipo === "hipotetico")
+  ) {
     return (
-      <FichaOficial
+      <FichaComparacion
         liga={liga.nombre}
-        temporada={estado.temporada}
+        comparacion={estado}
         local={local}
         visitante={visitante}
-        fecha={estado.fecha}
         onVolver={() => setEstado({ tipo: "inicial" })}
       />
     );
@@ -124,11 +126,6 @@ export function FormularioEquipos({ liga }: FormularioEquiposProps) {
           </button>
           {estado.tipo === "error" && (
             <p role="alert" className="text-sm text-red-700">{estado.error}</p>
-          )}
-          {estado.tipo === "hipotetico" && (
-            <p role="status" className="text-sm text-emerald-800">
-              Selección válida. {local?.nombre} recibe a {visitante?.nombre}.
-            </p>
           )}
         </fieldset>
       </form>

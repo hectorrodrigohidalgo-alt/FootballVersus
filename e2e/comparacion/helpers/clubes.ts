@@ -7,6 +7,19 @@ export const clubes = [
 
 type ClubEsperado = (typeof clubes)[number];
 
+export async function verificarEquiposFicha(
+  ficha: Locator, local: ClubEsperado, visitante: ClubEsperado,
+) {
+  const equipos = [["Local", local], ["Visitante", visitante]] as const;
+  for (const [rol, club] of equipos) {
+    const equipo = ficha.getByRole("group", { name: rol });
+    await expect(equipo.getByText(rol)).toBeVisible();
+    await expect(equipo.getByText(club.nombre)).toBeVisible();
+    await expect(equipo.locator("img")).toHaveAttribute("src", club.imagen);
+    await expect(equipo.locator("img")).toBeInViewport({ ratio: 1 });
+  }
+}
+
 export async function elegirEquipos(page: Page, nombreLocal: string) {
   await page.getByRole("combobox", { name: "Equipo local" }).click();
   await page.getByRole("option", { name: nombreLocal }).click();

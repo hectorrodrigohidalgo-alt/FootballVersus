@@ -1,5 +1,7 @@
 import { expect, test } from "playwright/test";
-import { clubes, elegirEquipos, verificarClub } from "./helpers/clubes";
+import {
+  clubes, elegirEquipos, verificarClub, verificarEquiposFicha,
+} from "./helpers/clubes";
 
 const ruta = "**/api/comparaciones";
 const [norte, sur] = clubes;
@@ -26,13 +28,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   const ficha = page.getByRole("main");
   await expect(ficha.getByText("Liga de demostración")).toBeVisible();
   await expect(ficha.getByText("Temporada 2026/27")).toBeVisible();
-  for (const [rol, club] of [["Local", norte], ["Visitante", sur]] as const) {
-    const equipo = ficha.getByRole("group", { name: rol });
-    await expect(equipo.getByText(rol)).toBeVisible();
-    await expect(equipo.getByText(club.nombre)).toBeVisible();
-    await expect(equipo.locator("img")).toHaveAttribute("src", club.imagen);
-    await expect(equipo.locator("img")).toBeInViewport({ ratio: 1 });
-  }
+  await verificarEquiposFicha(ficha, norte, sur);
   await expect(ficha.getByText("15 de enero de 2027")).toBeVisible();
   await expect(ficha.getByText("18:00")).toBeVisible();
   await expect(ficha.getByText("Hora de Santiago")).toBeVisible();
@@ -45,9 +41,11 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await verificarClub(visita, sur);
   await expect(comparar).toBeEnabled();
   await elegirEquipos(page, sur.nombre);
-  await expect(page.getByRole("status")).toBeHidden();
   await comparar.click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(ficha.getByRole("heading", { name: "Cruce hipotético" }))
+    .toBeVisible();
+  await verificarEquiposFicha(ficha, sur, norte);
+  await expect(ficha.locator("time")).toHaveCount(0);
   await expect(titulo).toBeHidden();
 });
 

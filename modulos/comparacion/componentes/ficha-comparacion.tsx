@@ -1,12 +1,12 @@
 import type { Club } from "../tipos/club";
+import type { Comparacion } from "../tipos/comparacion";
 import { IdentidadClub } from "./identidad-club";
 
-type FichaOficialProps = {
+type FichaComparacionProps = {
   liga: string;
-  temporada: string;
+  comparacion: Comparacion;
   local: Club;
   visitante: Club;
-  fecha: string | null;
   onVolver: () => void;
 };
 
@@ -27,10 +27,29 @@ function Equipo({ club, rol }: { club: Club; rol: "Local" | "Visitante" }) {
   );
 }
 
-export function FichaOficial({
-  liga, temporada, local, visitante, fecha, onVolver,
-}: FichaOficialProps) {
+function FechaPartido({ fecha }: { fecha: string | null }) {
   const inicio = fecha === null ? null : new Date(fecha);
+  return (
+    <div className="rounded-2xl bg-blue-50 p-4 text-lg font-semibold">
+      {inicio ? (
+        <time dateTime={inicio.toISOString()}>
+          {dia.format(inicio)}
+          <span className="block text-3xl font-bold text-blue-700">
+            {hora.format(inicio)}
+          </span>
+          <span className="text-sm font-normal text-slate-600">
+            Hora de Santiago
+          </span>
+        </time>
+      ) : "Por confirmar"}
+    </div>
+  );
+}
+
+export function FichaComparacion({
+  liga, comparacion, local, visitante, onVolver,
+}: FichaComparacionProps) {
+  const esOficial = comparacion.tipo === "oficial";
   return (
     <>
       <div className="portada cabecera-ficha rounded-t-3xl text-white">
@@ -44,31 +63,21 @@ export function FichaOficial({
           </svg>
           Volver
         </button>
-        <h1>Partido oficial</h1>
+        <h1>{esOficial ? "Partido oficial" : "Cruce hipotético"}</h1>
       </div>
       <div className="grid gap-7 px-4 py-7 text-center sm:px-10 sm:py-9">
         <div>
           <p className="text-lg font-bold">{liga}</p>
-          <p className="text-sm text-slate-600">Temporada {temporada}</p>
+          <p className="text-sm text-slate-600">
+            Temporada {comparacion.temporada}
+          </p>
         </div>
         <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
           <Equipo club={local} rol="Local" />
           <span className="mt-6 font-bold italic text-blue-600">VS</span>
           <Equipo club={visitante} rol="Visitante" />
         </div>
-        <div className="rounded-2xl bg-blue-50 p-4 text-lg font-semibold">
-          {inicio ? (
-            <time dateTime={inicio.toISOString()}>
-              {dia.format(inicio)}
-              <span className="block text-3xl font-bold text-blue-700">
-                {hora.format(inicio)}
-              </span>
-              <span className="text-sm font-normal text-slate-600">
-                Hora de Santiago
-              </span>
-            </time>
-          ) : "Por confirmar"}
-        </div>
+        {esOficial && <FechaPartido fecha={comparacion.fecha} />}
       </div>
     </>
   );
