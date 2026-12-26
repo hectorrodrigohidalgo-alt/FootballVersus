@@ -306,15 +306,15 @@ Estos tipos describen la selección, los partidos y la respuesta.
 |---|---|
 | `Seleccion` | Los cuatro textos que envía el navegador. Liga, temporada, local y visitante. |
 | `Partido` | Un identificador y una fecha que puede ser `null`. |
-| `PartidoPosterior` | Un encuentro posterior con identificador, fecha y los dos clubes completos, `local` y `visitante`. |
+| `PartidoProgramado` | Un encuentro con identificador, fecha y los dos clubes completos, `local` y `visitante`. |
 | `ProximoRival` | Una fila del calendario de un equipo con `partidoId`, `fecha` y un solo club, `rival`. |
 | `Comparacion` | La selección junto con el resultado oficial o hipotético. |
 | `Calendario` | Una interfaz que indica qué funciones debe ofrecer cualquier calendario. |
 
 En `Comparacion`, `&` combina los campos de la selección con los del resultado.
-La barra `|` separa las dos posibilidades. Solo la opción `"oficial"` incluye
-`partidoId`, `fecha` y `calendarios`. Dentro de `calendarios`, tanto `local`
-como `visitante` son listas de tipo `ProximoRival[]`.
+Ambas fichas incluyen `calendarios`, con dos listas de tipo `ProximoRival[]`
+llamadas `local` y `visitante`. La barra `|` separa las dos posibilidades.
+Solo la opción `"oficial"` añade `partidoId` y `fecha` al cruce.
 
 **Vuelve a `comparar()` en [use-formulario-equipos.ts](../modulos/comparacion/hooks/use-formulario-equipos.ts).**
 El botón llama a esta función mediante `onClick={comparar}`. Si `puedeComparar`
@@ -343,8 +343,8 @@ Next.js dirige la petición a la función `POST`. Aquí empieza el código del s
 
 1. `await request.json()` convierte el texto recibido en datos de JavaScript. Si el texto está mal escrito, el bloque `catch` devuelve un error `400`.
 2. `leerSeleccion(cuerpo)` revisa los cuatro campos. Si falla, la función termina con otro `400`.
-3. `resolverComparacion(seleccion, calendarioDemo)` comprueba los clubes, busca el partido y prepara ambos calendarios si el cruce es oficial.
-4. `Response.json(resultado, { status })` envía la ficha completa y un código HTTP. Una sola respuesta contiene los dos calendarios del partido oficial.
+3. `resolverComparacion(seleccion, calendarioDemo)` comprueba los clubes, busca el partido y prepara ambos calendarios según el tipo de cruce.
+4. `Response.json(resultado, { status })` envía la ficha completa con sus dos calendarios y un código HTTP.
 
 ```ts
 const status = "error" in resultado ? 422 : 200;
@@ -410,8 +410,8 @@ Sur–Norte superan esta validación.** La diferencia aparece al buscar el encue
 #### Regresa a [liga-demo.ts](../modulos/comparacion/mocks/liga-demo.ts) y busca `proximoPendiente`
 
 `crearCalendarioDemo(partidos)` recibe una lista de encuentros y devuelve
-un objeto con tres métodos. Ya vimos `clubesHabilitados`. Los otros dos,
-`proximoPendiente` y `partidosPosteriores`, comparten la función interna
+un objeto que implementa `Calendario`. Los métodos `proximoPendiente`
+y `partidosDeEquipos` comparten la función interna
 `pendientes`, que conserva los encuentros pendientes de la liga y temporada
 seleccionadas. Para buscar el cruce, `proximoPendiente` aplica otro filtro.
 
@@ -433,51 +433,52 @@ en casa otras fechas, pero en ninguna recibe a Norte.
 
 ```ts
 const partido = await calendario.proximoPendiente(resultado);
-if (!partido) return { ...resultado, tipo: "hipotetico" };
+if (partido) return crearFichaOficial(resultado, partido, calendario);
 
-const posteriores = partido.fecha === null
-  ? []
-  : await calendario.partidosPosteriores(resultado, partido.fecha);
+const partidos = await calendario.partidosDeEquipos(resultado, {
+  desde: consulta,
+});
 return {
   ...resultado,
-  tipo: "oficial",
-  partidoId: partido.id,
-  fecha: partido.fecha,
-  calendarios: {
-    local: proximosRivales(posteriores, resultado.local),
-    visitante: proximosRivales(posteriores, resultado.visitante),
-  },
+  tipo: "hipotetico",
+  calendarios: crearCalendarios(resultado, partidos),
 };
 ```
 
-`...resultado` copia los cuatro campos de la selección. Después se añaden
-los campos de la ficha correspondiente.
+Al entrar en el servicio, `consulta = Date.now()` fija la hora del servidor
+antes de la primera espera. Si la búsqueda devuelve un partido,
+`crearFichaOficial` usa la fecha del encuentro. En una simulación el servicio
+usa `consulta` para buscar los partidos de los dos equipos en una sola llamada.
 
 | Qué devuelve la búsqueda | Qué devuelve el servicio | Qué ves |
 |---|---|---|
 | El partido de Norte contra Sur | `tipo: "oficial"` con fecha y ambos calendarios | 15 de enero de 2027, 18:00 y cuatro partidos posteriores por equipo |
-| `undefined` al buscar Sur contra Norte | `tipo: "hipotetico"` | La ficha sin fecha ni calendarios |
+| `undefined` al buscar Sur contra Norte | `tipo: "hipotetico"` con ambos calendarios | El cruce sin fecha y los partidos de cada equipo desde la consulta |
 | Un partido con `fecha: null` | `tipo: "oficial"` con fecha nula y dos listas vacías | «Por confirmar» y los encabezados de ambos calendarios |
 
-El tercer caso se simula en las pruebas. La clave es que `if (!partido)`
-pregunta por el encuentro completo. Un encuentro puede existir aunque falte la fecha.
+El tercer caso se simula en las pruebas. La condición `if (partido)`
+comprueba si existe el encuentro, incluso cuando falta la fecha.
 
 #### ¿Cómo se obtiene la primera fila de cada calendario?
 
 En [liga-demo.ts](../modulos/comparacion/mocks/liga-demo.ts), busca
-`partidosPosteriores`. La función toma como punto de partida la fecha y hora
-del partido seleccionado. `Date.parse` convierte cada fecha en milisegundos
-para comparar instantes, incluso si las horas vienen en zonas distintas.
+`partidosDeEquipos`. La función selecciona los partidos pendientes con fecha
+en los que participa al menos uno de los dos clubes. `Date.parse` convierte
+cada fecha en milisegundos para comparar instantes entre zonas horarias.
 
 ```ts
-p.fecha !== null && Date.parse(p.fecha) > corte &&
-(clubes.includes(p.local) || clubes.includes(p.visitante))
+const inicio = Date.parse(p.fecha);
+return "desde" in corte
+  ? inicio >= corte.desde
+  : inicio > corte.despuesDe;
 ```
 
-El signo `>` excluye el encuentro que estás mirando y cualquier otro que
-empiece a la misma hora. Basta con que Norte o Sur participe en cualquiera
-de los dos puestos. Después, `sort(ordenarPartidos)` ordena los encuentros
-y `obtenerClub` sustituye cada identificador por los datos del club.
+En la simulación, `>=` incluye los encuentros que empiezan justo al consultar.
+Si simulas Sur–Norte el 14 de enero de 2027, el partido Norte–Sur del día 15
+aparece primero en las dos listas. En la ficha oficial, `>` excluye el partido
+seleccionado y cualquier otro que empiece a la misma hora. En ambos casos,
+`sort(ordenarPartidos)` ordena los encuentros y `conClubes` busca los datos
+de los dos clubes.
 
 En [resolver-comparacion.ts](../modulos/comparacion/servicios/resolver-comparacion.ts),
 `proximosRivales` recorre esa lista una vez para Norte y otra para Sur.
@@ -528,9 +529,9 @@ Aquí `&&` permite mostrar `FechaPartido` solo si `esOficial` es verdadero.
 `Intl.DateTimeFormat` para mostrar la hora de Santiago. Si recibe `null`,
 muestra «Por confirmar». La función `Equipo` dibuja cada club junto a su rol.
 
-**¿Quién entrega los partidos a cada calendario?** Debajo de la fecha, la
-ficha comprueba otra vez `esOficial`. Si se cumple, usa el mismo componente
-dos veces y le pasa una lista distinta en cada caso.
+**¿Quién entrega los partidos a cada calendario?** En ambas fichas, el
+componente `FichaComparacion` usa `CalendarioEquipo` dos veces y le pasa
+una lista distinta en cada caso.
 
 ```tsx
 <CalendarioEquipo
@@ -617,8 +618,8 @@ y espacios según el ancho o el alto de la pantalla.
 
 En móvil, la ficha sigue el orden del JSX. Primero aparece el enfrentamiento,
 después el calendario del local y debajo el del visitante. A partir de
-`64rem` de ancho, `.ficha-oficial` crea tres columnas. La regla
-`.ficha-oficial .enfrentamiento` reserva la columna central para el partido.
+`64rem` de ancho, `.ficha-comparacion` crea tres columnas. La regla
+`.ficha-comparacion .enfrentamiento` reserva la columna central para el cruce.
 Los calendarios ocupan los espacios libres a izquierda y derecha.
 
 ### 21. [datos/esquema.ts](../datos/esquema.ts) — ¿Dónde se guardan los partidos?
@@ -650,7 +651,7 @@ código de la respuesta sea 422». Si se recibe otro valor, la prueba falla.
 | [seleccion.test.ts](../modulos/comparacion/tests/seleccion.test.ts) | `{ ...visitante }` crea una copia del club. La prueba comprueba que `cambiarLocal` reconoce al mismo club por su `id`. |
 | [validar-comparacion.test.ts](../modulos/comparacion/tests/validar-comparacion.test.ts) | La función de prueba `clubesHabilitados` cambia la lista según la liga o la temporada para comprobar los rechazos. |
 | [resolver-comparacion.test.ts](../modulos/comparacion/tests/resolver-comparacion.test.ts) | Prueba con partidos desordenados, simultáneos y de otras ediciones. Comprueba qué rivales quedan, en qué orden y cómo cambia el rival según la localía. |
-| [comparaciones-http.test.ts](../modulos/comparacion/tests/comparaciones-http.test.ts) | Llama a `POST` directamente. Abre Unión Sierra–Deportivo Sur y comprueba que cada lista incluya solo el partido que le queda a ese club. También prueba los rechazos `400` y `422`. |
+| [comparaciones-http.test.ts](../modulos/comparacion/tests/comparaciones-http.test.ts) | Llama a `POST` directamente. Verifica la ficha oficial y simula Sur–Norte justo al inicio de la última jornada y un milisegundo después. También prueba los rechazos `400` y `422`. |
 
 ### Pruebas de la pantalla con Playwright
 
@@ -661,8 +662,8 @@ código de la respuesta sea 422». Si se recibe otro valor, la prueba falla.
 | [equipo-visitante.spec.ts](../e2e/comparacion/equipo-visitante.spec.ts) | Comprueba que se vean los tres clubes distintos del local, que elegir uno active «Comparar» y que se pueda invertir la localía. |
 | [validar-comparacion.spec.ts](../e2e/comparacion/validar-comparacion.spec.ts) | Modifica el primer envío para repetir un club. Comprueba la alerta y vuelve a intentarlo con los valores correctos. |
 | [partido-oficial.spec.ts](../e2e/comparacion/partido-oficial.spec.ts) | Revisa la respuesta y la hora visible. En otra prueba, `route.fulfill` simula una respuesta con fecha nula. |
-| [cruce-hipotetico.spec.ts](../e2e/comparacion/cruce-hipotetico.spec.ts) | Abre Sur–Norte, comprueba que se omitan la fecha y los calendarios, vuelve e invierte los equipos sin recargar la página. |
-| [proximos-rivales.spec.ts](../e2e/comparacion/proximos-rivales.spec.ts) | Verifica los encabezados, las fechas, los escudos y los nombres de los rivales. Usa `boundingBox()` para comprobar la posición de ambos calendarios en escritorio y móvil. |
+| [cruce-hipotetico.spec.ts](../e2e/comparacion/cruce-hipotetico.spec.ts) | Abre Sur–Norte, comprueba que aparezcan los calendarios y se omita la fecha del cruce, vuelve e invierte los equipos sin recargar la página. |
+| [proximos-rivales.spec.ts](../e2e/comparacion/proximos-rivales.spec.ts) | Verifica las filas y la posición de ambos calendarios en escritorio y móvil. Para reproducir la simulación del 14 de enero, intercepta la petición y llama al servicio con esa fecha fija. |
 
 ## Configuración
 
@@ -688,7 +689,7 @@ calendario. ¿Aparecerá el partido de Norte contra Sur del 15 de enero?
 <summary>Ver la respuesta paso a paso</summary>
 
 1. `proximoPendiente` encuentra el partido del 22 de enero entre Puerto Azul y Norte.
-2. `partidosPosteriores` excluye el encuentro del 15 y el del propio 22. También descarta Sur–Unión Sierra del 23 porque ninguno de los dos clubes seleccionados participa.
+2. `partidosDeEquipos` excluye el encuentro del 15 y el del propio 22. También descarta Sur–Unión Sierra del 23 porque ninguno de los dos clubes seleccionados participa.
 3. En `calendarios.local`, el primer rival de Puerto Azul es Deportivo Sur, el 31 de enero.
 4. En `calendarios.visitante`, el primer rival de Norte es Unión Sierra, el 30 de enero. Norte juega ese partido en casa y sigue siendo el visitante de la ficha que abriste.
 

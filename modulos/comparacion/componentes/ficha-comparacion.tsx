@@ -72,8 +72,8 @@ export function FichaComparacion({
         )}
         <h1>{esOficial ? "Partido oficial" : "Cruce hipotético"}</h1>
       </div>
-      <div className={`grid items-start gap-6 px-4 py-7 sm:p-8
-        ${esOficial ? "ficha-oficial" : ""}`}
+      <div
+        className="ficha-comparacion grid items-start gap-6 px-4 py-7 sm:p-8"
       >
         <div className="enfrentamiento grid gap-7 text-center">
           <div>
@@ -89,18 +89,14 @@ export function FichaComparacion({
           </div>
           {esOficial && <FechaPartido fecha={comparacion.fecha} />}
         </div>
-        {esOficial && (
-          <>
-            <CalendarioEquipo
-              equipo={local.nombre}
-              partidos={comparacion.calendarios.local}
-            />
-            <CalendarioEquipo
-              equipo={visitante.nombre}
-              partidos={comparacion.calendarios.visitante}
-            />
-          </>
-        )}
+        <CalendarioEquipo
+          equipo={local.nombre}
+          partidos={comparacion.calendarios.local}
+        />
+        <CalendarioEquipo
+          equipo={visitante.nombre}
+          partidos={comparacion.calendarios.visitante}
+        />
       </div>
     </>
   );

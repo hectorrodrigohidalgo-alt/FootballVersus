@@ -180,11 +180,11 @@ label {
       #1037ba url("/portada.svg") right center / auto 100% no-repeat;
   }
 
-  .ficha-oficial {
+  .ficha-comparacion {
     grid-template-columns: 1fr 1.35fr 1fr;
   }
 
-  .ficha-oficial .enfrentamiento {
+  .ficha-comparacion .enfrentamiento {
     grid-column: 2;
     grid-row: 1;
   }

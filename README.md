@@ -13,7 +13,10 @@ quedan vacíos hasta conocer el inicio del encuentro.
 
 «Volver» recupera la selección. Al invertir la localía y pulsar «Comparar»,
 se abre «Cruce hipotético» con Deportivo Sur como local y Atlético Norte
-como visitante, sin bloque de fecha ni calendarios.
+como visitante. El cruce simulado carece de fecha. Los dos calendarios
+incluyen los partidos pendientes que empiezan en el momento de la consulta
+o después. Si consultas antes del inicio del encuentro del 15 de enero
+de 2027, verás ese partido en la primera fila de ambos calendarios.
 
 Desde la cabecera, [Próximos partidos](http://localhost:3000/proximos-partidos)
 muestra los nueve encuentros pendientes con fecha confirmada de la liga
@@ -28,13 +31,17 @@ de ambos clubes. «Volver» te devuelve al calendario.
 ```
 
 Una selección válida devuelve los cuatro identificadores con estado 200
-y el campo `tipo`. Si hay un partido pendiente con esa localía, el tipo
-es `oficial` y la respuesta incluye `partidoId`, `fecha` (ISO 8601 o
-`null`) y `calendarios`. Las listas `local` y `visitante` de ese objeto
-contienen los partidos posteriores con fecha de la misma liga y temporada,
-ordenados cronológicamente. Cada entrada incluye `partidoId`, `fecha` y
-`rival` con su identificador, nombre y escudo si lo tiene.
-Si no hay partido pendiente con esa localía, el tipo es `hipotetico`.
+y los campos `tipo` y `calendarios`. Las listas `local` y `visitante` de
+`calendarios` contienen los partidos pendientes con fecha de la misma liga
+y temporada en orden cronológico. Cada entrada incluye `partidoId`, `fecha`
+y `rival` con su identificador, nombre y escudo si lo tiene.
+
+- Si hay un partido pendiente con esa localía, el tipo es `oficial`. La
+  respuesta incluye también `partidoId` y `fecha` (ISO 8601 o `null`).
+  Los calendarios muestran solo los encuentros posteriores a ese partido.
+- Si falta ese cruce, el tipo es `hipotetico`. El servidor toma la hora
+  de consulta una sola vez y la usa como límite inclusivo de ambas listas.
+
 El servidor devuelve 400 si el JSON o los campos son inválidos y 422 si
 se repite un club o la pareja no pertenece a la edición habilitada.
 
@@ -56,6 +63,6 @@ Para verificar los tipos y compilar, ejecuta `npm.cmd run typecheck` y
 Para probar el cambio de local, las reglas de selección y el contrato
 HTTP, ejecuta `npx.cmd vitest run modulos`.
 
-Para comprobar las HU 01 a 07 en escritorio y móvil, instala Chromium con
+Para comprobar las HU 01 a 08 en escritorio y móvil, instala Chromium con
 `npx.cmd playwright install chromium` y ejecuta `npm.cmd run test:e2e`.
 Playwright inicia su propio servidor de desarrollo en el puerto 3100.

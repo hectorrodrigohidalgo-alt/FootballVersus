@@ -46,7 +46,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await expect(ficha.getByRole("heading", { name: "Cruce hipotético" }))
     .toBeVisible();
   await verificarEquiposFicha(ficha, sur, norte);
-  await expect(ficha.locator("time")).toHaveCount(0);
+  await expect(ficha.locator(".enfrentamiento time")).toHaveCount(0);
   await expect(titulo).toBeHidden();
 });
 

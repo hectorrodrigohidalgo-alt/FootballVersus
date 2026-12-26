@@ -14,16 +14,32 @@ function proximosRivales(partidos: PartidoProgramado[], club: string) {
   return rivales;
 }
 
+function crearCalendarios(seleccion: Seleccion, partidos: PartidoProgramado[]) {
+  return {
+    local: proximosRivales(partidos, seleccion.local),
+    visitante: proximosRivales(partidos, seleccion.visitante),
+  };
+}
+
 export async function resolverComparacion(
   seleccion: Seleccion,
   calendario: Calendario,
+  consulta = Date.now(),
 ): Promise<Comparacion | { error: string }> {
   const resultado = await validarComparacion(seleccion, calendario);
   if ("error" in resultado) return resultado;
 
   const partido = await calendario.proximoPendiente(resultado);
-  if (!partido) return { ...resultado, tipo: "hipotetico" };
-  return crearFichaOficial(resultado, partido, calendario);
+  if (partido) return crearFichaOficial(resultado, partido, calendario);
+
+  const partidos = await calendario.partidosDeEquipos(resultado, {
+    desde: consulta,
+  });
+  return {
+    ...resultado,
+    tipo: "hipotetico",
+    calendarios: crearCalendarios(resultado, partidos),
+  };
 }
 
 export async function consultarPartido(
@@ -43,15 +59,14 @@ async function crearFichaOficial(
 ): Promise<Comparacion> {
   const posteriores = partido.fecha === null
     ? []
-    : await calendario.partidosPosteriores(seleccion, partido.fecha);
+    : await calendario.partidosDeEquipos(seleccion, {
+        despuesDe: Date.parse(partido.fecha),
+      });
   return {
     ...seleccion,
     tipo: "oficial",
     partidoId: partido.id,
     fecha: partido.fecha,
-    calendarios: {
-      local: proximosRivales(posteriores, seleccion.local),
-      visitante: proximosRivales(posteriores, seleccion.visitante),
-    },
+    calendarios: crearCalendarios(seleccion, posteriores),
   };
 }

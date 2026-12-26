@@ -25,13 +25,10 @@ export type ProximoRival = {
   rival: Club;
 };
 
-export type Comparacion = Seleccion & (
-  | {
-      tipo: "oficial";
-      partidoId: string;
-      fecha: string | null;
-      calendarios: { local: ProximoRival[]; visitante: ProximoRival[] };
-    }
+export type Comparacion = Seleccion & {
+  calendarios: { local: ProximoRival[]; visitante: ProximoRival[] };
+} & (
+  | { tipo: "oficial"; partidoId: string; fecha: string | null }
   | { tipo: "hipotetico" }
 );
 
@@ -42,7 +39,7 @@ export interface Calendario {
   partidoPorId(
     edicion: Edicion, id: string,
   ): Promise<PartidoProgramado | undefined>;
-  partidosPosteriores(
-    seleccion: Seleccion, fecha: string,
+  partidosDeEquipos(
+    seleccion: Seleccion, corte: { desde: number } | { despuesDe: number },
   ): Promise<PartidoProgramado[]>;
 }

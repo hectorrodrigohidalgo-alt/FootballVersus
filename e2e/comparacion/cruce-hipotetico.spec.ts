@@ -23,10 +23,11 @@ test("abrir el cruce hipotético, volver e invertir la localía", async ({
   await expect(ficha.getByText("Liga de demostración")).toBeVisible();
   await expect(ficha.getByText("Temporada 2026/27")).toBeVisible();
   await verificarEquiposFicha(ficha, sur, norte);
-  await expect(ficha.locator("time")).toHaveCount(0);
+  await expect(ficha.locator(".enfrentamiento time")).toHaveCount(0);
   await expect(ficha.getByRole("region", { name: /Próximos rivales/ }))
+    .toHaveCount(2);
+  await expect(ficha.locator(".enfrentamiento").getByText("Por confirmar"))
     .toHaveCount(0);
-  await expect(ficha.getByText("Por confirmar")).toHaveCount(0);
   await expect(ficha.getByText("Hora de Santiago")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Volver" }).click();

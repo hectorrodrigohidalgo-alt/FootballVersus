@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { crearCalendarioDemo, ligaDemo } from "../mocks/liga-demo";
 import { resolverComparacion } from "../servicios/resolver-comparacion";
 
@@ -15,6 +15,10 @@ const pendiente = {
   estado: "pendiente" as const,
 };
 const [norte, sur, puerto, sierra] = ligaDemo.clubes;
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 test("elige la fecha más próxima y desempata por identificador", async () => {
   const calendario = crearCalendarioDemo([
@@ -78,17 +82,40 @@ test("un partido sin fecha sigue siendo oficial", async () => {
   });
 });
 
-test("descarta finalizados, otras ediciones y otros cruces", async () => {
+test("ambos calendarios incluyen el instante de la simulación", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-01-10T13:00:00-03:00"));
+  const siguiente = "2027-01-10T16:00:00.001Z";
+  const ultima = "2027-05-30T19:00:00Z";
   const calendario = crearCalendarioDemo([
+    { ...pendiente, id: "b", visitante: "sierra", fecha: ultima },
+    { ...pendiente, id: "c", local: "puerto", fecha: ultima },
+    { ...pendiente, id: "d", local: "sur", visitante: "norte" },
+    { ...pendiente, id: "e", local: "puerto", visitante: "norte",
+      fecha: siguiente },
+    { ...pendiente, id: "f", local: "sur", visitante: "sierra",
+      fecha: siguiente },
+    { ...pendiente, id: "antes", local: "sur", visitante: "norte",
+      fecha: "2027-01-10T15:59:59.999Z" },
     { ...pendiente, estado: "finalizado" },
     { ...pendiente, liga: "otra" },
     { ...pendiente, temporada: "2025/26" },
-    { ...pendiente, local: "centro" },
-    { ...pendiente, visitante: "centro" },
-    { ...pendiente, local: "sur", visitante: "norte" },
+    { ...pendiente, id: "ajeno", local: "puerto", visitante: "sierra" },
   ]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "hipotetico",
+    calendarios: {
+      local: [
+        { partidoId: "d", fecha: pendiente.fecha, rival: sur },
+        { partidoId: "e", fecha: siguiente, rival: puerto },
+        { partidoId: "b", fecha: ultima, rival: sierra },
+      ],
+      visitante: [
+        { partidoId: "d", fecha: pendiente.fecha, rival: norte },
+        { partidoId: "f", fecha: siguiente, rival: sierra },
+        { partidoId: "c", fecha: ultima, rival: puerto },
+      ],
+    },
   });
 });
 

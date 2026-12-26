@@ -83,14 +83,16 @@ export function crearCalendarioDemo(partidos: PartidoDemo[]): Calendario {
       const partido = programados(edicion).find((p) => p.id === id);
       if (partido) return conClubes(partido);
     },
-    async partidosPosteriores(seleccion, fecha) {
-      const corte = Date.parse(fecha);
+    async partidosDeEquipos(seleccion, corte) {
       const clubes = [seleccion.local, seleccion.visitante];
       return programados(seleccion)
-        .filter((p) =>
-          Date.parse(p.fecha) > corte &&
-          (clubes.includes(p.local) || clubes.includes(p.visitante))
-        )
+        .filter((p) => clubes.includes(p.local) || clubes.includes(p.visitante))
+        .filter((p) => {
+          const inicio = Date.parse(p.fecha);
+          return "desde" in corte
+            ? inicio >= corte.desde
+            : inicio > corte.despuesDe;
+        })
         .sort(ordenarPartidos)
         .map(conClubes);
     },
