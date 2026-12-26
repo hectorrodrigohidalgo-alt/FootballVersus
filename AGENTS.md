@@ -17,8 +17,8 @@ organiza el código TypeScript de la siguiente manera.
 
 | Carpeta | Responsabilidad |
 |---|---|
-| `componentes/` | Presentación en React, interacción y estado visual. |
-| `hooks/` | Lógica de React que convenga reutilizar entre componentes. |
+| `componentes/` | JSX, estructura HTML, estilos, accesibilidad, renderizado condicional, conexión de eventos y estado visual sencillo. |
+| `hooks/` | Lógica de interacción en React, incluidos estados relacionados, valores derivados, manejadores de eventos, peticiones HTTP, carga, errores y transiciones entre vistas. |
 | `servicios/` | Operaciones y reglas de negocio independientes de la interfaz. |
 | `repositorios/` | Consultas y transacciones de persistencia. |
 | `validaciones/` | Lectura y validación de la estructura de datos externos. |
@@ -29,6 +29,46 @@ organiza el código TypeScript de la siguiente manera.
 Mantén los endpoints de Next.js en `app/api/`. Agrupa las pruebas de
 Playwright en `e2e/<funcionalidad>/` y sus utilidades compartidas en
 `e2e/<funcionalidad>/helpers/`.
+
+### Separación de presentación y lógica en React
+
+Al planificar e implementar una historia, revisa las responsabilidades de
+los componentes que vas a crear o modificar. Decide si conviene extraer
+un hook personalizado según la complejidad del comportamiento, sin fijar
+un límite de líneas.
+
+**Cuándo extraer un hook**
+
+- El componente coordina varios estados relacionados o gestiona una petición HTTP con estados de carga y error.
+- Los manejadores de eventos dificultan la lectura del JSX.
+- Varios componentes comparten el comportamiento o la presentación y la lógica pueden evolucionar de forma independiente.
+
+Un hook puede servir a un único componente si facilita su mantenimiento.
+Conserva el estado visual sencillo y los manejadores breves en el componente
+cuando extraerlos añada complejidad.
+
+**Cómo organizar la separación**
+
+- Guarda el hook en `modulos/<funcionalidad>/hooks/`, en un archivo `.ts` con nombre en kebab-case. Usa el prefijo `use` para la función.
+- Devuelve los datos y las acciones que necesita la interfaz. Mantén el JSX y los estilos en el componente.
+- Reutiliza los servicios del módulo para aplicar las reglas de negocio independientes de React.
+
+Por ejemplo, el formulario de comparación podría distribuirse así.
+
+```text
+modulos/comparacion/
+├── componentes/
+│   └── formulario-equipos.tsx
+├── hooks/
+│   └── use-formulario-equipos.ts
+└── servicios/
+    └── seleccion.ts
+```
+
+`FormularioEquipos` mostraría los selectores y la ficha. El hook
+`useFormularioEquipos` gestionaría la selección, el envío y la vuelta al
+formulario. Para cambiar el local, reutilizaría `cambiarLocal` de
+`servicios/seleccion.ts`.
 
 ### Nombres en TypeScript y React
 

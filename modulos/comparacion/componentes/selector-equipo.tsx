@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useSelectorEquipo } from "../hooks/use-selector-equipo";
 import type { Club } from "../tipos/club";
 import { IdentidadClub } from "./identidad-club";
 
@@ -15,51 +15,18 @@ export function SelectorEquipo({
   elegido,
   onSeleccionar,
 }: SelectorEquipoProps) {
-  const [indiceActivo, setIndiceActivo] = useState<number | null>(null);
-  const abierto = indiceActivo !== null;
+  const {
+    abierto,
+    clubActivo,
+    alternarLista,
+    cerrar,
+    manejarTecla,
+    mantenerFoco,
+    resaltar,
+    seleccionar,
+  } = useSelectorEquipo(clubes, elegido, onSeleccionar);
   const etiqueta = `etiqueta-${rol}`;
   const lista = `clubes-${rol}`;
-
-  function abrir() {
-    const indice = clubes.findIndex((club) => club.id === elegido?.id);
-    setIndiceActivo(Math.max(0, indice));
-  }
-
-  function seleccionar(club: Club) {
-    onSeleccionar(club);
-    setIndiceActivo(null);
-  }
-
-  function manejarTecla(evento: KeyboardEvent<HTMLButtonElement>) {
-    const ultima = clubes.length - 1;
-    switch (evento.key) {
-      case "ArrowDown":
-      case "ArrowUp":
-        if (!abierto) abrir();
-        else {
-          const paso = evento.key === "ArrowDown" ? 1 : -1;
-          setIndiceActivo(Math.max(0, Math.min(indiceActivo + paso, ultima)));
-        }
-        break;
-      case "Home":
-        setIndiceActivo(0);
-        break;
-      case "End":
-        setIndiceActivo(ultima);
-        break;
-      case "Enter":
-      case " ":
-        if (abierto) seleccionar(clubes[indiceActivo]);
-        else abrir();
-        break;
-      case "Escape":
-        setIndiceActivo(null);
-        break;
-      default:
-        return;
-    }
-    evento.preventDefault();
-  }
 
   return (
     <div className="relative">
@@ -74,15 +41,11 @@ export function SelectorEquipo({
         aria-controls={lista}
         aria-labelledby={etiqueta}
         aria-activedescendant={
-          abierto ? `${rol}-${clubes[indiceActivo].id}` : undefined
+          clubActivo ? `${rol}-${clubActivo.id}` : undefined
         }
-        onClick={(evento) => {
-          evento.currentTarget.focus();
-          if (abierto) setIndiceActivo(null);
-          else abrir();
-        }}
+        onClick={alternarLista}
         onKeyDown={manejarTecla}
-        onBlur={() => setIndiceActivo(null)}
+        onBlur={cerrar}
       >
         {elegido ? (
           <IdentidadClub club={elegido} />
@@ -105,7 +68,7 @@ export function SelectorEquipo({
         role="listbox"
         aria-labelledby={etiqueta}
         className="opciones absolute mt-2 w-full rounded-2xl bg-white p-1.5"
-        onMouseDown={(evento) => evento.preventDefault()}
+        onMouseDown={mantenerFoco}
       >
         {clubes.map((club, indice) => (
           <li
@@ -114,8 +77,8 @@ export function SelectorEquipo({
             role="option"
             aria-selected={club.id === elegido?.id}
             className="flex cursor-pointer items-center gap-3 rounded-xl p-3"
-            data-activo={indiceActivo === indice}
-            onMouseMove={() => setIndiceActivo(indice)}
+            data-activo={clubActivo?.id === club.id}
+            onMouseMove={() => resaltar(indice)}
             onClick={() => seleccionar(club)}
           >
             <IdentidadClub club={club} />

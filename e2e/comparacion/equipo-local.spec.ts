@@ -50,3 +50,39 @@ test("cambiar el local con teclado y cancelar con Escape", async ({ page }) => {
   await local.press("Enter");
   await verificarClub(local, clubes[0]);
 });
+
+test("recorrer los extremos y elegir con espacio", async ({ page }) => {
+  await page.goto("/");
+  const local = page.getByRole("combobox", { name: "Equipo local" });
+  const [norte, sur] = clubes;
+
+  await local.press("Space");
+  await expect(local).toHaveAttribute("aria-expanded", "true");
+  await local.press("End");
+  await expect(local).toHaveAttribute(
+    "aria-activedescendant", `local-${sur.id}`,
+  );
+  await local.press("Home");
+  await expect(local).toHaveAttribute(
+    "aria-activedescendant", `local-${norte.id}`,
+  );
+  await local.press("Space");
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await verificarClub(local, norte);
+});
+
+test("conservar el equipo al perder el foco", async ({ page }) => {
+  await page.goto("/");
+  const local = page.getByRole("combobox", { name: "Equipo local" });
+  const visitante = page.getByRole("combobox", { name: "Equipo visitante" });
+
+  await local.press("Enter");
+  await local.press("Enter");
+  await local.press("End");
+  await expect(local).toHaveAttribute("aria-expanded", "true");
+  await local.press("Tab");
+  await expect(visitante).toBeFocused();
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(local).not.toHaveAttribute("aria-activedescendant");
+  await verificarClub(local, clubes[0]);
+});

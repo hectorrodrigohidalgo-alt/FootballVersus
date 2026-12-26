@@ -28,9 +28,14 @@ Desde la raíz del proyecto, usa Node.js 24 o 26 y ejecuta en PowerShell
 npm.cmd run dev
 ```
 
-Abre [localhost:3000](http://localhost:3000). En una copia nueva, instala antes las dependencias con `npm.cmd install`.
+Abre [localhost:3000](http://localhost:3000). En una copia nueva, instala
+antes las dependencias con `npm.cmd install`.
 
-Para verificar el proyecto, ejecuta `npm.cmd run typecheck` y `npm.cmd run build`.
+`npm.cmd run lint` comprueba que ninguna línea de JavaScript o TypeScript
+supere los 80 caracteres, incluidos JSX, TSX y comentarios.
+
+Para verificar los tipos y compilar, ejecuta `npm.cmd run typecheck` y
+`npm.cmd run build`.
 
 Para probar el cambio de local, las reglas de selección y el contrato
 HTTP, ejecuta `npx.cmd vitest run modulos`.

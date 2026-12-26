@@ -1,65 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { cambiarLocal } from "../servicios/seleccion";
-import type { Club } from "../tipos/club";
-import type { Comparacion, Seleccion } from "../tipos/comparacion";
-import type { SeleccionEquipos } from "../tipos/seleccion-equipos";
+import { useFormularioEquipos } from "../hooks/use-formulario-equipos";
+import type { Liga } from "../tipos/liga";
 import { FichaComparacion } from "./ficha-comparacion";
 import { SelectorEquipo } from "./selector-equipo";
 
 type FormularioEquiposProps = {
-  liga: { id: string; nombre: string; temporada: string; clubes: Club[] };
+  liga: Liga;
 };
 
-type Estado =
-  | { tipo: "inicial" | "validando" }
-  | { tipo: "error"; error: string }
-  | Comparacion;
-
 export function FormularioEquipos({ liga }: FormularioEquiposProps) {
-  const { temporada, clubes } = liga;
-  const [equipos, setEquipos] = useState<SeleccionEquipos>({});
-  const [estado, setEstado] = useState<Estado>({ tipo: "inicial" });
-  const enviando = estado.tipo === "validando";
-  const { local, visitante } = equipos;
-  const visitantes = local
-    ? clubes.filter((club) => club.id !== local.id)
-    : [];
-
-  function actualizarEquipos(seleccion: SeleccionEquipos) {
-    setEquipos(seleccion);
-    setEstado({ tipo: "inicial" });
-  }
-
-  async function comparar() {
-    if (!local || !visitante) return;
-    setEstado({ tipo: "validando" });
-    const fallo = "No se pudo validar el cruce. Inténtalo de nuevo.";
-    try {
-      const seleccion: Seleccion = {
-        liga: liga.id,
-        temporada,
-        local: local.id,
-        visitante: visitante.id,
-      };
-      const respuesta = await fetch("/api/comparaciones", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(seleccion),
-      });
-      const datos = await respuesta.json();
-      if (respuesta.ok &&
-        (datos.tipo === "oficial" || datos.tipo === "hipotetico")) {
-        setEstado(datos);
-      } else {
-        const error = typeof datos.error === "string" ? datos.error : fallo;
-        setEstado({ tipo: "error", error });
-      }
-    } catch {
-      setEstado({ tipo: "error", error: fallo });
-    }
-  }
+  const {
+    local,
+    visitante,
+    visitantes,
+    estado,
+    enviando,
+    puedeComparar,
+    seleccionarLocal,
+    seleccionarVisitante,
+    comparar,
+    volver,
+  } = useFormularioEquipos(liga);
 
   if (
     local && visitante &&
@@ -71,7 +33,7 @@ export function FormularioEquipos({ liga }: FormularioEquiposProps) {
         comparacion={estado}
         local={local}
         visitante={visitante}
-        onVolver={() => setEstado({ tipo: "inicial" })}
+        onVolver={volver}
       />
     );
   }
@@ -101,26 +63,22 @@ export function FormularioEquipos({ liga }: FormularioEquiposProps) {
         <fieldset className="grid min-w-0 gap-5" disabled={enviando}>
           <SelectorEquipo
             rol="local"
-            clubes={clubes}
+            clubes={liga.clubes}
             elegido={local}
-            onSeleccionar={(club) =>
-              actualizarEquipos(cambiarLocal(equipos, club))
-            }
+            onSeleccionar={seleccionarLocal}
           />
           <SelectorEquipo
             rol="visitante"
             clubes={visitantes}
             elegido={visitante}
-            onSeleccionar={(club) =>
-              actualizarEquipos({ local, visitante: club })
-            }
+            onSeleccionar={seleccionarVisitante}
           />
           <button
             type="button"
             className="comparar rounded-xl font-semibold"
-            autoFocus={Boolean(local && visitante)}
+            autoFocus={puedeComparar}
             onClick={comparar}
-            disabled={!local || !visitante || local.id === visitante.id}
+            disabled={!puedeComparar}
           >
             {enviando ? "Validando…" : "Comparar"}
           </button>
