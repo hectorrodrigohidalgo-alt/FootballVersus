@@ -2,15 +2,28 @@
 
 El primer hito es elegir dos clubes y abrir la ficha correcta según la localía. Se puede probar con dos clubes de ejemplo y un solo partido programado. El orden de las historias es una propuesta de implementación. La elección de liga y proveedor sigue pendiente. [Especificación funcional](spec.md)
 
+## Convenciones para todas las historias
+
+Antes de preparar o implementar cada historia, consulta la guía de
+[organización de módulos y archivos](../AGENTS.md#organización-de-módulos-y-archivos)
+y revisa el código existente de la funcionalidad.
+
+Al detallar una historia, sigue el formato de las HU 01 y 02.
+
+1. **Historia de usuario.** Indica en la tabla quién necesita qué y para qué.
+2. **Criterios de aceptación.** Describe cada resultado observable con «Dado», «Cuando» y «Entonces». Marca la casilla solo después de verificarlo.
+3. **Plan de implementación.** Resume en un máximo de cinco puntos los cambios y las pruebas, sin incluir código ni nombres de archivo.
+4. **Fuera de alcance.** Indica qué queda pendiente para otras historias.
+
 ## 1. Elegir dos clubes y abrir su ficha
 
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
 | 01 | Como aficionado, quiero elegir el equipo local entre los clubes de la liga seleccionada para indicar quién juega en casa. | La liga aparece preseleccionada. En móvil y escritorio puedo elegir sin escribir y reconocer al club al cerrar la lista. [Ver criterios](#hu-01-elegir-el-equipo-local) |
-| 02 | Como aficionado, quiero elegir un visitante distinto del local para completar el cruce. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. |
-| 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. |
-| 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». |
-| 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. |
+| 02 | Como aficionado, quiero elegir un equipo visitante distinto del local para completar el cruce que deseo comparar. | El visitante usa el mismo selector y excluye al local. Si elijo como nuevo local al visitante actual, se limpia el visitante y se deshabilita «Comparar» hasta elegir otro. [Ver criterios](#hu-02-elegir-el-equipo-visitante) |
+| 03 | Como aficionado, quiero que la comparación acepte solo clubes de la liga y temporada habilitadas para evitar cruces inválidos. | El servidor acepta una pareja válida y rechaza dos veces el mismo club, una liga deshabilitada o un club ajeno a esa liga o temporada, incluso si la solicitud llega directamente. [Ver criterios](#hu-03-validar-los-clubes-de-la-comparación) |
+| 04 | Como aficionado, quiero abrir el próximo partido oficial entre los clubes cuando coincida la localía para consultar cuándo se enfrentarán. | Con A–B pendiente, elegir A local y B visitante abre su ficha con la fecha o «Por confirmar». «Volver» recupera la selección. [Ver criterios](#hu-04-abrir-el-próximo-partido-oficial) |
+| 05 | Como aficionado, quiero abrir una simulación cuando no haya un partido pendiente con la localía elegida para comparar a ambos clubes en ese escenario. | Si el único encuentro programado es A–B, elegir B local y A visitante abre una ficha «Cruce hipotético» con B como local. [Ver criterios](#hu-05-abrir-un-cruce-hipotético) |
 
 **Primera demo.** Programa únicamente A–B. Compara A–B, invierte la localía y compara B–A. Con esas dos acciones puedes demostrar el comportamiento central de FootballVersus antes de implementar estadísticas.
 
@@ -18,9 +31,9 @@ El primer hito es elegir dos clubes y abrir la ficha correcta según la localía
 
 **Criterios de aceptación**
 
-- [ ] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** termina de cargar, **entonces** veo la única liga habilitada preseleccionada y el texto «Elige el equipo local» en el selector, sin ningún club elegido.
-- [ ] **CA-02 · Clubes disponibles.** **Dado** que hay una liga seleccionada, **cuando** abro la lista de equipos locales, **entonces** veo únicamente los clubes de la temporada actual de esa liga. Cada opción muestra el escudo a la izquierda y el nombre a la derecha. Si falta el escudo, aparece un icono de club en su lugar.
-- [ ] **CA-03 · Selección del local.** **Dado** que tengo la lista abierta en móvil o escritorio, **cuando** elijo un club sin escribir, **entonces** la lista se cierra y el selector conserva a la vista el nombre y el escudo o icono del club elegido.
+- [x] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** termina de cargar, **entonces** veo la única liga habilitada preseleccionada y el texto «Elige el equipo local» en el selector, sin ningún club elegido.
+- [x] **CA-02 · Clubes disponibles.** **Dado** que hay una liga seleccionada, **cuando** abro la lista de equipos locales, **entonces** veo únicamente los clubes de la temporada actual de esa liga. Cada opción muestra el escudo a la izquierda y el nombre a la derecha. Si falta el escudo, aparece un icono de club en su lugar.
+- [x] **CA-03 · Selección del local.** **Dado** que tengo la lista abierta en móvil o escritorio, **cuando** elijo un club sin escribir, **entonces** la lista se cierra y el selector conserva a la vista el nombre y el escudo o icono del club elegido.
 
 **Plan de implementación**
 
@@ -31,6 +44,78 @@ El primer hito es elegir dos clubes y abrir la ficha correcta según la localía
 - Verificar los tres criterios con Playwright en móvil y escritorio, seleccionando ambos clubes por separado.
 
 **Fuera de alcance.** El visitante y el botón «Comparar» corresponden a la HU 02, la validación del servidor a la HU 03, la apertura de fichas a las HU 04 y 05, y la carga de datos reales desde el proveedor y su almacenamiento en base de datos a la HU 18.
+
+### HU 02. Elegir el equipo visitante
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Estado inicial.** **Dado** que abro la pantalla «Comparar equipos», **cuando** todavía no he elegido el equipo local, **entonces** veo el selector de visitante deshabilitado con el texto «Elige el equipo visitante» y el botón «Comparar» deshabilitado.
+- [x] **CA-02 · Selección del visitante.** **Dado** que he elegido el equipo local, **cuando** abro el selector de visitante, **entonces** veo únicamente los demás clubes de la liga y temporada seleccionadas, con el escudo o icono a la izquierda y el nombre a la derecha. «Comparar» sigue deshabilitado hasta que elijo un visitante sin escribir. Al elegirlo, la lista se cierra, el selector conserva el nombre y el escudo o icono del club y se habilita «Comparar».
+- [x] **CA-03 · Cambio de local.** **Dado** que tengo ambos equipos seleccionados, **cuando** elijo como nuevo local al visitante actual, **entonces** se limpia la selección del visitante y se deshabilita «Comparar» hasta que elija otro visitante. Si el nuevo local es distinto del visitante, se conserva la selección y «Comparar» sigue habilitado.
+
+**Plan de implementación**
+
+- Reutilizar el selector de la HU 01 para ambos equipos.
+- Centralizar las selecciones de local y visitante en el formulario.
+- Excluir al equipo local de las opciones del visitante.
+- Habilitar «Comparar» únicamente cuando haya dos clubes distintos seleccionados.
+- Verificar los tres criterios con Playwright en móvil y escritorio, conservando las pruebas de la HU 01.
+
+**Fuera de alcance.** La acción al pulsar «Comparar», la validación del servidor (HU 03), la apertura de fichas oficiales e hipotéticas (HU 04 y HU 05) y la integración con proveedores y base de datos (HU 18).
+
+### HU 03. Validar los clubes de la comparación
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Pareja válida.** **Dado** que ambos clubes son distintos y están inscritos en la liga y temporada habilitadas, **cuando** pulso «Comparar» o envío la selección directamente, **entonces** el servidor la acepta (200) y conserva el orden de local y visitante. El formulario confirma la selección.
+- [x] **CA-02 · Cruce inválido.** **Dado** que se repite un club, la liga o temporada está deshabilitada o alguno de los clubes no pertenece a esa edición, **cuando** envío la selección incluso directamente al servidor, **entonces** recibo un rechazo (422) con el motivo. El formulario muestra el error y permite volver a intentarlo.
+- [x] **CA-03 · Petición incorrecta.** **Dado** un cuerpo con JSON inválido o con alguno de los cuatro identificadores ausente, vacío o de tipo incorrecto, **cuando** envío la petición, **entonces** el servidor devuelve un error de formato (400).
+
+**Plan de implementación**
+
+- Usar la misma liga de demostración y sus inscripciones en el selector y en el servidor.
+- Comprobar el formato de la solicitud y aceptar solo los identificadores de liga, temporada, local y visitante.
+- Validar que los clubes sean distintos y pertenezcan a la edición habilitada.
+- Enviar la selección al pulsar «Comparar» y mostrar la confirmación o el error.
+- Probar las reglas y las respuestas HTTP con Vitest y el formulario en móvil y escritorio con Playwright.
+
+**Fuera de alcance.** Buscar partidos y abrir fichas oficiales o hipotéticas (HU 04 y 05), así como integrar el proveedor y la base de datos (HU 18).
+
+### HU 04. Abrir el próximo partido oficial
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Partido con fecha.** **Dado** que Atlético Norte tiene un partido pendiente en casa contra Deportivo Sur, **cuando** selecciono ambos equipos en ese orden y pulso «Comparar», **entonces** la ficha «Partido oficial» reemplaza al formulario en la misma pantalla. Veo la liga, la temporada, los clubes con sus escudos o iconos, su localía y la fecha y hora del encuentro.
+- [x] **CA-02 · Fecha por confirmar.** **Dado** que el encuentro pendiente todavía no tiene fecha asignada, **cuando** abro su ficha, **entonces** veo «Partido oficial» y «Por confirmar».
+- [x] **CA-03 · Volver al selector.** **Dado** que estoy consultando la ficha oficial, **cuando** pulso «Volver», **entonces** reaparece el formulario con ambos clubes seleccionados y puedo modificar la comparación sin recargar la página ni cambiar de dirección.
+
+**Plan de implementación**
+
+- Programar en memoria un único partido pendiente con Atlético Norte como local y Deportivo Sur como visitante.
+- Reutilizar la validación de la HU 03 y buscar el próximo partido pendiente de la liga y temporada con esa localía. Priorizar la fecha confirmada más próxima.
+- Devolver el tipo de cruce y, para un partido oficial, su identificador y su fecha junto con la selección.
+- Alternar entre el formulario y la ficha oficial en la misma pantalla y conservar la selección al pulsar «Volver».
+- Verificar las reglas y el contrato HTTP con Vitest y recorrer la ficha en móvil y escritorio con Playwright, incluida la comprobación de que invertir la localía nunca abre el mismo partido.
+
+**Fuera de alcance.** La ficha hipotética (HU 05), los calendarios de próximos rivales, las estadísticas, los pronósticos y la integración con PostgreSQL y proveedores reales (HU 18).
+
+### HU 05. Abrir un cruce hipotético
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Cruce hipotético.** **Dado** que el único partido pendiente es Atlético Norte contra Deportivo Sur, **cuando** elijo Deportivo Sur como local y Atlético Norte como visitante y pulso «Comparar», **entonces** se abre la ficha «Cruce hipotético» en la misma pantalla.
+- [x] **CA-02 · Información de la ficha.** **Dado** que estoy consultando un cruce hipotético, **cuando** veo la ficha, **entonces** veo el título «Cruce hipotético», la liga, la temporada y ambos clubes con sus escudos o iconos y su localía. Se omite completamente el bloque de fecha.
+- [x] **CA-03 · Volver al selector.** **Dado** que estoy consultando la ficha hipotética, **cuando** pulso «Volver», **entonces** recupero ambos clubes seleccionados y puedo invertir la localía y abrir la ficha oficial sin recargar la página ni cambiar de dirección.
+
+**Plan de implementación**
+
+- Reutilizar la resolución de cruces y el contrato HTTP existentes.
+- Compartir la presentación de ambas fichas mediante un único componente.
+- Mostrar el título correspondiente al tipo de cruce y reservar el bloque de fecha para la ficha oficial.
+- Conservar la selección al volver y actualizar la documentación de la primera demo.
+- Verificar las reglas con Vitest y recorrer ambas fichas con Playwright en móvil y escritorio.
+
+**Fuera de alcance.** Los calendarios de próximos rivales, los antecedentes, las estadísticas, los pronósticos y la integración con datos reales.
 
 ## 2. Consultar partidos y próximos rivales
 

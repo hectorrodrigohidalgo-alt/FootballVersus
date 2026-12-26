@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 180">
+  <defs>
+    <linearGradient id="azul" x2="1" y2=".3">
+      <stop stop-color="#1037ba"/>
+      <stop offset=".65" stop-color="#1859f6"/>
+      <stop offset="1" stop-color="#338fff"/>
+    </linearGradient>
+    <radialGradient id="sombra" cx=".3" cy=".22" r=".8">
+      <stop offset=".3" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset=".74" stop-color="#428aff" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#052980" stop-opacity=".55"/>
+    </radialGradient>
+    <pattern id="puntos" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.5" fill="#b6efff" opacity=".42"/>
+    </pattern>
+    <g id="panel">
+      <path d="M0-22V-43M-20-55Q-34-48-46-36" fill="none"
+            stroke="#142e69" stroke-width="2"/>
+      <path d="M0-42-20-55-12-65Q0-68 12-65L20-55Z" fill="#081f54"/>
+    </g>
+  </defs>
+  <path fill="url(#azul)" d="M0 0h608v180H0z"/>
+  <path fill="#0031c1" opacity=".5" d="M180 180 395 0h52L309 180zm179 0L608 8v172z"/>
+  <path fill="#69d3ff" opacity=".35" d="M273 180 506 0h67L344 180zm170 0 165-86v23z"/>
+  <path fill="url(#puntos)" d="M405 0 236 64 335 0zm27 180 176-99v99z"/>
+  <path fill="#63dcff" d="m259 153 176-98-12 14zm227 27 122-66v12zM451 14l19-14h21z"/>
+  <path fill="white" opacity=".75" d="M335 83 480 6l-24 17zm-16 97L506 66 353 170Z"/>
+  <path fill="#081f89" opacity=".55" d="m257 180 243-98 29 50-162 48Z"/>
+  <g transform="translate(487 90) rotate(17)">
+    <circle r="68" cy="6" fill="#0b2692" opacity=".44"/>
+    <circle r="67" fill="#fff"/>
+    <use href="#panel"/>
+    <use href="#panel" transform="rotate(72)"/>
+    <use href="#panel" transform="rotate(144)"/>
+    <use href="#panel" transform="rotate(216)"/>
+    <use href="#panel" transform="rotate(288)"/>
+    <path d="M0-25 24-8 15 20H-15L-24-8Z" fill="#081f54"/>
+    <circle r="67" fill="url(#sombra)"/>
+  </g>
+</svg>

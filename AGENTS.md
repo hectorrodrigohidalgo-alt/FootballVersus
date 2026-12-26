@@ -2,6 +2,93 @@
 
 Organiza FootballVersus por funcionalidad y, dentro de cada módulo, por responsabilidad. La arquitectura propuesta es **modular por capas**. Next.js atiende las peticiones del navegador, los servicios TypeScript aplican las reglas de la aplicación y los repositorios consultan PostgreSQL mediante Drizzle. El servicio Python calcula estadísticas y pronósticos. Usa las historias como criterio de aceptación y el stack como referencia para las tecnologías. [Historias de usuario](docs/stories.md) · [Especificación funcional](docs/spec.md) · [Stack](docs/STACKS.md)
 
+## Organización de módulos y archivos
+
+Antes de planificar o implementar una historia, revisa sus criterios en
+[Historias de usuario](docs/stories.md) y el código de la funcionalidad.
+Reutiliza los componentes y las funciones existentes que resuelvan el caso.
+Para archivos nuevos, elige la carpeta según su responsabilidad y créala
+solo cuando haga falta. Evita carpetas vacías y abstracciones para historias futuras.
+
+### Estructura de cada funcionalidad
+
+Dentro de `modulos/<funcionalidad>/`, por ejemplo `modulos/comparacion/`,
+organiza el código TypeScript de la siguiente manera.
+
+| Carpeta | Responsabilidad |
+|---|---|
+| `componentes/` | JSX, estructura HTML, estilos, accesibilidad, renderizado condicional, conexión de eventos y estado visual sencillo. |
+| `hooks/` | Lógica de interacción en React, incluidos estados relacionados, valores derivados, manejadores de eventos, peticiones HTTP, carga, errores y transiciones entre vistas. |
+| `servicios/` | Operaciones y reglas de negocio independientes de la interfaz. |
+| `repositorios/` | Consultas y transacciones de persistencia. |
+| `validaciones/` | Lectura y validación de la estructura de datos externos. |
+| `tipos/` | Tipos e interfaces compartidos por el módulo, independientes de los datos de ejemplo. |
+| `mocks/` | Datos de demostración e implementaciones en memoria que usan los tipos del módulo. |
+| `tests/` | Pruebas unitarias y de contrato HTTP con Vitest. |
+
+Mantén los endpoints de Next.js en `app/api/`. Agrupa las pruebas de
+Playwright en `e2e/<funcionalidad>/` y sus utilidades compartidas en
+`e2e/<funcionalidad>/helpers/`.
+
+### Separación de presentación y lógica en React
+
+Al planificar e implementar una historia, revisa las responsabilidades de
+los componentes que vas a crear o modificar. Decide si conviene extraer
+un hook personalizado según la complejidad del comportamiento, sin fijar
+un límite de líneas.
+
+**Cuándo extraer un hook**
+
+- El componente coordina varios estados relacionados o gestiona una petición HTTP con estados de carga y error.
+- Los manejadores de eventos dificultan la lectura del JSX.
+- Varios componentes comparten el comportamiento o la presentación y la lógica pueden evolucionar de forma independiente.
+
+Un hook puede servir a un único componente si facilita su mantenimiento.
+Conserva el estado visual sencillo y los manejadores breves en el componente
+cuando extraerlos añada complejidad.
+
+**Cómo organizar la separación**
+
+- Guarda el hook en `modulos/<funcionalidad>/hooks/`, en un archivo `.ts` con nombre en kebab-case. Usa el prefijo `use` para la función.
+- Devuelve los datos y las acciones que necesita la interfaz. Mantén el JSX y los estilos en el componente.
+- Reutiliza los servicios del módulo para aplicar las reglas de negocio independientes de React.
+
+Por ejemplo, el formulario de comparación podría distribuirse así.
+
+```text
+modulos/comparacion/
+├── componentes/
+│   └── formulario-equipos.tsx
+├── hooks/
+│   └── use-formulario-equipos.ts
+└── servicios/
+    └── seleccion.ts
+```
+
+`FormularioEquipos` mostraría los selectores y la ficha. El hook
+`useFormularioEquipos` gestionaría la selección, el envío y la vuelta al
+formulario. Para cambiar el local, reutilizaría `cambiarLocal` de
+`servicios/seleccion.ts`.
+
+### Nombres en TypeScript y React
+
+Usa el español para los conceptos del dominio.
+
+| Elemento | Convención | Ejemplo |
+|---|---|---|
+| Archivos | kebab-case | `selector-equipo.tsx` |
+| Componentes | PascalCase | `SelectorEquipo` |
+| Tipos e interfaces | PascalCase | `SeleccionEquipos` |
+| Funciones | camelCase | `cambiarLocal` |
+| Actualizadores de estado | Prefijo `set` | `setEquipos` |
+| Propiedades que reciben callbacks | Prefijo `on` | `onSeleccionar` |
+| Hooks | Prefijo `use` | `useSelectorEquipo` |
+| Pruebas de Vitest | Sufijo `.test.ts` | `tests/seleccion.test.ts` |
+| Pruebas de Playwright | Sufijo `.spec.ts` | `e2e/comparacion/equipo-local.spec.ts` |
+
+Antes de marcar un criterio como completado, verifica el comportamiento
+observable que describe y ejecuta las pruebas correspondientes.
+
 ## Cómo distribuir una ruta
 
 | Pieza | Responsabilidad |
@@ -21,6 +108,7 @@ Esta ruta resuelve qué ficha abrir. Representa el primer hito con dos clubes y 
 El formulario conserva el orden elegido. Al recibir la respuesta, usa `tipo` para abrir la ficha y `error` para mostrar un rechazo de la selección.
 
 ```typescript
+// modulos/comparacion/componentes/formulario-equipos.tsx
 const respuesta = await fetch("/api/comparaciones", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -33,7 +121,7 @@ const respuesta = await fetch("/api/comparaciones", {
 Define la operación y los datos que necesita. La pertenencia de ambos clubes se evalúa para la liga **y la temporada habilitadas**. Al invertir la localía se hace una búsqueda distinta.
 
 ```typescript
-// modulos/comparacion/servicio.ts
+// modulos/comparacion/tipos/comparacion.ts
 export type Seleccion = { liga: string; temporada: string; local: string; visitante: string };
 type Partido = { id: string; fecha: string | null };
 
@@ -41,6 +129,12 @@ export interface Calendario {
   clubesHabilitados(liga: string, temporada: string): Promise<string[]>;
   proximoPendiente(seleccion: Seleccion): Promise<Partido | undefined>;
 }
+
+```
+
+```typescript
+// modulos/comparacion/servicios/resolver-comparacion.ts
+import type { Calendario, Seleccion } from "../tipos/comparacion";
 
 export async function resolverComparacion(s: Seleccion, calendario: Calendario) {
   if (s.local === s.visitante) {
@@ -63,8 +157,8 @@ export async function resolverComparacion(s: Seleccion, calendario: Calendario) 
 Acepta el cuerpo HTTP como `unknown`. Devuelve solo los campos del contrato para que los datos adicionales del cliente queden fuera de la decisión de negocio y de la respuesta.
 
 ```typescript
-// modulos/comparacion/validacion.ts
-import type { Seleccion } from "./servicio";
+// modulos/comparacion/validaciones/leer-seleccion.ts
+import type { Seleccion } from "../tipos/comparacion";
 
 function esId(valor: unknown): valor is string {
   return typeof valor === "string" && valor.trim().length > 0;
@@ -85,9 +179,13 @@ Trata un JSON inválido o incompleto como `400` y una selección que infringe un
 
 ```typescript
 // app/api/comparaciones/route.ts
-import { resolverComparacion } from "../../../modulos/comparacion/servicio";
-import { leerSeleccion } from "../../../modulos/comparacion/validacion";
-import { calendario } from "../../../modulos/comparacion/repositorio";
+import {
+  resolverComparacion,
+} from "../../../modulos/comparacion/servicios/resolver-comparacion";
+import {
+  leerSeleccion,
+} from "../../../modulos/comparacion/validaciones/leer-seleccion";
+import { calendario } from "../../../modulos/comparacion/repositorios/calendario";
 
 export async function POST(request: Request) {
   let cuerpo: unknown;
@@ -110,11 +208,11 @@ export async function POST(request: Request) {
 El siguiente repositorio presupone una conexión Drizzle de servidor (`db`) y tres tablas del esquema. `temporadas` identifica una edición por liga y temporada, `inscripciones` vincula cada club con esa edición y `partidos` conserva los dos roles y una fecha opcional. Usa la misma interfaz con un calendario en memoria para probar la primera demo.
 
 ```typescript
-// modulos/comparacion/repositorio.ts
+// modulos/comparacion/repositorios/calendario.ts
 import { and, asc, eq } from "drizzle-orm";
-import { db } from "../../datos/db";
-import { inscripciones, partidos, temporadas } from "../../datos/esquema";
-import type { Calendario } from "./servicio";
+import { db } from "../../../datos/db";
+import { inscripciones, partidos, temporadas } from "../../../datos/esquema";
+import type { Calendario } from "../tipos/comparacion";
 
 export const calendario: Calendario = {
   async clubesHabilitados(liga, temporada) {
