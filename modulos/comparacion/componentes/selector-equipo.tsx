@@ -67,7 +67,8 @@ export function SelectorEquipo({
         id={lista}
         role="listbox"
         aria-labelledby={etiqueta}
-        className="opciones absolute mt-2 w-full rounded-2xl bg-white p-1.5"
+        className={`opciones absolute w-full rounded-2xl bg-white p-1.5
+          ${rol === "visitante" ? "bottom-full mb-2" : "mt-2"}`}
         onMouseDown={mantenerFoco}
       >
         {clubes.map((club, indice) => (

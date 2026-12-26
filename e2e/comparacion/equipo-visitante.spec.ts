@@ -8,7 +8,7 @@ test("elegir visitante e invertir la localía", async ({ page, isMobile }) => {
   const visitante = page.getByRole("combobox", { name: "Equipo visitante" });
   const comparar = page.getByRole("button", { name: "Comparar" });
   const lista = page.getByRole("listbox", { name: "Equipo visitante" });
-  const opcion = lista.getByRole("option");
+  const opciones = lista.getByRole("option");
 
   await expect(visitante).toHaveText("Elige el equipo visitante");
   await expect(visitante).toBeDisabled();
@@ -25,11 +25,14 @@ test("elegir visitante e invertir la localía", async ({ page, isMobile }) => {
 
     await pulsar(visitante);
     await expect(lista).toBeInViewport({ ratio: 1 });
-    await expect(opcion).toHaveCount(1);
+    await expect(opciones).toHaveCount(clubes.length - 1);
+    await expect(opciones.filter({ hasText: casa.nombre })).toHaveCount(0);
     await expect(page.getByRole("textbox")).toHaveCount(0);
-    await verificarClub(opcion, visita);
+    for (const club of clubes.filter((club) => club.id !== casa.id)) {
+      await verificarClub(opciones.filter({ hasText: club.nombre }), club);
+    }
     await expect(comparar).toBeDisabled();
-    await pulsar(opcion);
+    await pulsar(opciones.filter({ hasText: visita.nombre }));
     await expect(lista).toBeHidden();
     await expect(visitante).toHaveAttribute("aria-expanded", "false");
     await verificarClub(visitante, visita);

@@ -11,7 +11,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   const inicio = page.url();
   const comparar = page.getByRole("button", { name: "Comparar" });
   const titulo = page.getByRole("heading", { name: "Partido oficial" });
-  await elegirEquipos(page, norte.nombre);
+  await elegirEquipos(page, norte.nombre, sur.nombre);
   const pendiente = page.waitForResponse(ruta);
   await comparar.click();
   const respuesta = await pendiente;
@@ -20,6 +20,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
     liga: "demo", temporada: "2026/27", local: norte.id, visitante: sur.id,
     tipo: "oficial", partidoId: "demo-norte-sur",
     fecha: "2027-01-15T21:00:00.000Z",
+    calendarios: { local: expect.any(Array), visitante: expect.any(Array) },
   });
   await expect(titulo).toBeVisible();
   expect(page.url()).toBe(inicio);
@@ -40,7 +41,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await verificarClub(local, norte);
   await verificarClub(visita, sur);
   await expect(comparar).toBeEnabled();
-  await elegirEquipos(page, sur.nombre);
+  await elegirEquipos(page, sur.nombre, norte.nombre);
   await comparar.click();
   await expect(ficha.getByRole("heading", { name: "Cruce hipotético" }))
     .toBeVisible();
@@ -54,10 +55,11 @@ test("sin fecha se conserva la ficha oficial", async ({ page }) => {
     json: {
       ...request.postDataJSON(),
       tipo: "oficial", partidoId: "demo-norte-sur", fecha: null,
+      calendarios: { local: [], visitante: [] },
     },
   }));
   await page.goto("/");
-  await elegirEquipos(page, norte.nombre);
+  await elegirEquipos(page, norte.nombre, sur.nombre);
   await page.getByRole("button", { name: "Comparar" }).click();
   await expect(page.getByRole("heading", { name: "Partido oficial" }))
     .toBeVisible();

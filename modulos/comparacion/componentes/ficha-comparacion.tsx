@@ -1,5 +1,6 @@
 import type { Club } from "../tipos/club";
 import type { Comparacion } from "../tipos/comparacion";
+import { CalendarioEquipo } from "./calendario-equipo";
 import { IdentidadClub } from "./identidad-club";
 
 type FichaComparacionProps = {
@@ -65,19 +66,35 @@ export function FichaComparacion({
         </button>
         <h1>{esOficial ? "Partido oficial" : "Cruce hipotético"}</h1>
       </div>
-      <div className="grid gap-7 px-4 py-7 text-center sm:px-10 sm:py-9">
-        <div>
-          <p className="text-lg font-bold">{liga}</p>
-          <p className="text-sm text-slate-600">
-            Temporada {comparacion.temporada}
-          </p>
+      <div className={`grid items-start gap-6 px-4 py-7 sm:p-8
+        ${esOficial ? "ficha-oficial" : ""}`}
+      >
+        <div className="enfrentamiento grid gap-7 text-center">
+          <div>
+            <p className="text-lg font-bold">{liga}</p>
+            <p className="text-sm text-slate-600">
+              Temporada {comparacion.temporada}
+            </p>
+          </div>
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
+            <Equipo club={local} rol="Local" />
+            <span className="mt-6 font-bold italic text-blue-600">VS</span>
+            <Equipo club={visitante} rol="Visitante" />
+          </div>
+          {esOficial && <FechaPartido fecha={comparacion.fecha} />}
         </div>
-        <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
-          <Equipo club={local} rol="Local" />
-          <span className="mt-6 font-bold italic text-blue-600">VS</span>
-          <Equipo club={visitante} rol="Visitante" />
-        </div>
-        {esOficial && <FechaPartido fecha={comparacion.fecha} />}
+        {esOficial && (
+          <>
+            <CalendarioEquipo
+              equipo={local.nombre}
+              partidos={comparacion.calendarios.local}
+            />
+            <CalendarioEquipo
+              equipo={visitante.nombre}
+              partidos={comparacion.calendarios.visitante}
+            />
+          </>
+        )}
       </div>
     </>
   );

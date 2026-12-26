@@ -26,6 +26,8 @@ main {
 }
 
 .tarjeta {
+  max-width: 608px;
+  margin-inline: auto;
   box-shadow: 0 12px 44px #1a38600d, 0 2px 6px #1a38600a, 0 0 0 1px #e5eaf3;
 }
 
@@ -91,6 +93,27 @@ label {
 
 .equipo-ficha img {
   margin-bottom: 0.5rem;
+}
+
+@media (min-width: 64rem) {
+  .tarjeta:has(.calendario) {
+    max-width: 1120px;
+  }
+
+  .tarjeta:has(.calendario) .cabecera-ficha {
+    background:
+      linear-gradient(to right, #1037ba 55%, transparent 72%),
+      #1037ba url("/portada.svg") right center / auto 100% no-repeat;
+  }
+
+  .ficha-oficial {
+    grid-template-columns: 1fr 1.35fr 1fr;
+  }
+
+  .ficha-oficial .enfrentamiento {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 .campo {

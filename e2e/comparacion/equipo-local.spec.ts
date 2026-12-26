@@ -54,21 +54,21 @@ test("cambiar el local con teclado y cancelar con Escape", async ({ page }) => {
 test("recorrer los extremos y elegir con espacio", async ({ page }) => {
   await page.goto("/");
   const local = page.getByRole("combobox", { name: "Equipo local" });
-  const [norte, sur] = clubes;
+  const ultimo = clubes[clubes.length - 1];
 
   await local.press("Space");
   await expect(local).toHaveAttribute("aria-expanded", "true");
   await local.press("End");
   await expect(local).toHaveAttribute(
-    "aria-activedescendant", `local-${sur.id}`,
+    "aria-activedescendant", `local-${ultimo.id}`,
   );
   await local.press("Home");
   await expect(local).toHaveAttribute(
-    "aria-activedescendant", `local-${norte.id}`,
+    "aria-activedescendant", `local-${clubes[0].id}`,
   );
   await local.press("Space");
   await expect(page.getByRole("listbox")).toBeHidden();
-  await verificarClub(local, norte);
+  await verificarClub(local, clubes[0]);
 });
 
 test("conservar el equipo al perder el foco", async ({ page }) => {

@@ -20,7 +20,11 @@ test.each([
   {
     cruce: seleccion,
     tipo: "oficial",
-    datos: { partidoId: "demo-norte-sur", fecha: "2027-01-15T21:00:00.000Z" },
+    datos: {
+      partidoId: "demo-norte-sur",
+      fecha: "2027-01-15T21:00:00.000Z",
+      calendarios: { local: expect.any(Array), visitante: expect.any(Array) },
+    },
   },
   {
     cruce: { ...seleccion, local: "sur", visitante: "norte" },
@@ -32,9 +36,32 @@ test.each([
 }) => {
   const respuesta = await enviar(JSON.stringify({
     ...cruce, tipo: "oficial", partidoId: "1", fecha: null, error: true,
+    calendarios: { local: ["intruso"] },
   }));
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({ ...cruce, tipo, ...datos });
+});
+
+test("los calendarios se calculan desde el partido solicitado", async () => {
+  const cruce = { ...seleccion, local: "sierra", visitante: "sur" };
+  const respuesta = await enviar(JSON.stringify(cruce));
+  expect(respuesta.status).toBe(200);
+  expect((await respuesta.json()).calendarios).toEqual({
+    local: [{
+      partidoId: "demo-sierra-norte",
+      fecha: "2027-02-13T21:00:00.000Z",
+      rival: {
+        id: "norte", nombre: "Atlético Norte", escudo: "/atletico-norte.svg",
+      },
+    }],
+    visitante: [{
+      partidoId: "demo-sur-puerto",
+      fecha: "2027-02-13T21:00:00.000Z",
+      rival: {
+        id: "puerto", nombre: "Puerto Azul", escudo: "/puerto-azul.svg",
+      },
+    }],
+  });
 });
 
 test.each([

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { crearCalendarioDemo } from "../mocks/liga-demo";
+import { crearCalendarioDemo, ligaDemo } from "../mocks/liga-demo";
 import { resolverComparacion } from "../servicios/resolver-comparacion";
 
 const seleccion = {
@@ -14,6 +14,7 @@ const pendiente = {
   fecha: "2027-01-10T16:00:00Z",
   estado: "pendiente" as const,
 };
+const [norte, sur, puerto, sierra] = ligaDemo.clubes;
 
 test("elige la fecha más próxima y desempata por identificador", async () => {
   const calendario = crearCalendarioDemo([
@@ -24,6 +25,48 @@ test("elige la fecha más próxima y desempata por identificador", async () => {
   ]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: pendiente.fecha,
+    calendarios: {
+      local: [
+        { partidoId: "c", fecha: "2027-01-10T15:00:00-03:00", rival: sur },
+      ],
+      visitante: [
+        { partidoId: "c", fecha: "2027-01-10T15:00:00-03:00", rival: norte },
+      ],
+    },
+  });
+});
+
+test("ordena los rivales en casa y fuera solo después del cruce", async () => {
+  const fecha = "2027-05-30T19:00:00Z";
+  const posterior = { ...pendiente, fecha };
+  const siguiente = "2027-01-10T13:01:00-03:00";
+  const calendario = crearCalendarioDemo([
+    { ...posterior, id: "b", visitante: "sierra" },
+    { ...posterior, id: "c", local: "puerto" },
+    { ...pendiente, id: "d", local: "puerto", visitante: "norte",
+      fecha: siguiente },
+    { ...pendiente, id: "e", local: "sur", visitante: "sierra",
+      fecha: siguiente },
+    pendiente,
+    { ...pendiente, id: "antes", local: "sierra", fecha: "2027-01-09" },
+    { ...pendiente, id: "simultaneo", visitante: "puerto" },
+    { ...posterior, id: "otra-liga", liga: "otra" },
+    { ...posterior, id: "otra-temporada", temporada: "2027/28" },
+    { ...posterior, id: "jugado", estado: "finalizado" },
+    { ...posterior, id: "ajeno", local: "puerto", visitante: "sierra" },
+  ]);
+  expect(await resolverComparacion(seleccion, calendario)).toEqual({
+    ...seleccion, tipo: "oficial", partidoId: "a", fecha: pendiente.fecha,
+    calendarios: {
+      local: [
+        { partidoId: "d", fecha: siguiente, rival: puerto },
+        { partidoId: "b", fecha, rival: sierra },
+      ],
+      visitante: [
+        { partidoId: "e", fecha: siguiente, rival: sierra },
+        { partidoId: "c", fecha, rival: puerto },
+      ],
+    },
   });
 });
 
@@ -31,6 +74,7 @@ test("un partido sin fecha sigue siendo oficial", async () => {
   const calendario = crearCalendarioDemo([{ ...pendiente, fecha: null }]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: null,
+    calendarios: { local: [], visitante: [] },
   });
 });
 

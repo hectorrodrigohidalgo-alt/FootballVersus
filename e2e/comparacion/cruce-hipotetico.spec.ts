@@ -14,7 +14,7 @@ test("abrir el cruce hipotético, volver e invertir la localía", async ({
   const ficha = page.getByRole("main");
   const titulo = ficha.getByRole("heading", { name: "Cruce hipotético" });
 
-  await elegirEquipos(page, sur.nombre);
+  await elegirEquipos(page, sur.nombre, norte.nombre);
   await comparar.click();
   await expect(titulo).toBeVisible();
   expect(page.url()).toBe(inicio);
@@ -24,6 +24,8 @@ test("abrir el cruce hipotético, volver e invertir la localía", async ({
   await expect(ficha.getByText("Temporada 2026/27")).toBeVisible();
   await verificarEquiposFicha(ficha, sur, norte);
   await expect(ficha.locator("time")).toHaveCount(0);
+  await expect(ficha.getByRole("region", { name: /Próximos rivales/ }))
+    .toHaveCount(0);
   await expect(ficha.getByText("Por confirmar")).toHaveCount(0);
   await expect(ficha.getByText("Hora de Santiago")).toHaveCount(0);
 
@@ -36,12 +38,13 @@ test("abrir el cruce hipotético, volver e invertir la localía", async ({
   await verificarClub(visita, norte);
   await expect(comparar).toBeEnabled();
 
-  await elegirEquipos(page, norte.nombre);
+  await elegirEquipos(page, norte.nombre, sur.nombre);
   await comparar.click();
   await expect(ficha.getByRole("heading", { name: "Partido oficial" }))
     .toBeVisible();
   await verificarEquiposFicha(ficha, norte, sur);
-  await expect(ficha.locator("time")).toBeVisible();
+  await expect(ficha.locator("time").filter({ hasText: "Hora de Santiago" }))
+    .toBeVisible();
   expect(page.url()).toBe(inicio);
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(carga);
 });

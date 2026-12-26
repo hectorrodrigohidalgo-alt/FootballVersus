@@ -121,10 +121,30 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
-| 06 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. |
-| 07 | Como aficionado, quiero ver qué rivales le quedan a cada club después del partido que estoy analizando. | Cada calendario empieza después del encuentro seleccionado y termina con la temporada. Bajo el nombre del club, cada fila muestra únicamente fecha, escudo y nombre del rival. |
+| 06 | Como aficionado, quiero consultar los próximos partidos de liga de ambos equipos desde la ficha oficial para saber a qué rivales se enfrentarán después del encuentro que estoy analizando. | Cada equipo tiene su propio calendario hasta el final de la temporada. En escritorio aparece junto al equipo correspondiente y en móvil los calendarios se muestran uno debajo del otro. [Ver criterios](#hu-06-consultar-los-próximos-rivales-en-la-ficha-oficial) |
+| 07 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. |
 | 08 | Como aficionado, quiero consultar los próximos rivales también al simular un cruce. | En la simulación, ambos calendarios parten del momento de la consulta. En escritorio aparecen lado a lado y en móvil uno debajo del otro. |
 | 09 | Como aficionado, quiero entender el calendario aunque falten datos. | Un rival conocido sin fecha aparece al final con «Por confirmar». Un escudo ausente se sustituye por un icono. Tras la última jornada aparece «Sin más partidos de liga programados». |
+
+### HU 06. Consultar los próximos rivales en la ficha oficial
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Calendarios de ambos equipos.** **Dado** que he elegido dos equipos con un partido oficial pendiente, **cuando** abro la ficha oficial, **entonces** veo dos calendarios, cada uno encabezado por el nombre del equipo correspondiente.
+- [x] **CA-02 · Distribución en escritorio.** **Dado** que consulto la ficha oficial en escritorio, **cuando** se muestran los calendarios, **entonces** veo el enfrentamiento en el centro, el calendario del local a la izquierda del equipo local y el del visitante a la derecha del equipo visitante.
+- [x] **CA-03 · Partidos posteriores.** **Dado** que estoy analizando un partido oficial, **cuando** consulto el calendario de cada equipo, **entonces** veo únicamente sus partidos de la misma liga y temporada posteriores al encuentro seleccionado, en orden cronológico hasta el final de la temporada.
+- [x] **CA-04 · Información del rival.** **Dado** que un equipo tiene próximos partidos en casa y fuera, **cuando** consulto su calendario, **entonces** cada fila muestra únicamente la fecha del encuentro, el escudo y el nombre del rival.
+- [x] **CA-05 · Distribución en móvil.** **Dado** que consulto la ficha oficial en un dispositivo móvil, **cuando** se muestran los calendarios, **entonces** veo uno debajo del otro y puedo identificar a qué equipo pertenece cada uno por su encabezado.
+
+**Plan de implementación**
+
+- Ampliar la liga de demostración con nuevos clubes y encuentros programados, conservando el cruce hipotético de la HU 05.
+- Consultar para cada equipo los partidos de la misma liga y temporada posteriores al encuentro seleccionado.
+- Ordenar los encuentros cronológicamente e identificar al rival tanto en casa como fuera.
+- Incorporar ambos calendarios a la ficha oficial mediante un componente reutilizable y adaptable a móvil y escritorio.
+- Verificar el filtrado, el orden y la identificación del rival con Vitest y la distribución de ambos calendarios en móvil y escritorio con Playwright.
+
+**Fuera de alcance.** El calendario general de la liga (HU 07), los calendarios de cruces hipotéticos (HU 08), el tratamiento de fechas sin confirmar, escudos ausentes y fin de temporada (HU 09), las estadísticas, los pronósticos y la integración con datos reales (HU 18).
 
 ## 3. Entender los antecedentes
 

@@ -1,11 +1,12 @@
 # FootballVersus explicado archivo por archivo
 
 Imagina que eliges **Atlético Norte** como local y **Deportivo Sur** como visitante.
-Al pulsar «Comparar» ves un partido oficial. Si intercambias los equipos,
-ves un cruce hipotético. ¿En qué línea del código cambia el resultado?
+Al pulsar «Comparar» ves el partido oficial del 15 de enero y los próximos
+rivales de cada equipo. ¿Cómo llega Puerto Azul a la primera fila del
+calendario de Norte? ¿Por qué al invertir la localía ves un cruce hipotético?
 
 Vamos a seguir esa jugada completa. Abre cada archivo desde su título y busca
-el fragmento que aparece debajo. Los primeros 20 apartados cubren la aplicación.
+el fragmento que aparece debajo. Los primeros 21 apartados cubren la aplicación.
 Al final encontrarás las pruebas y la configuración.
 
 [Inicio](#inicio) · [Selección](#selección) · [Servidor](#servidor) ·
@@ -60,9 +61,19 @@ Al final define los partidos que el servidor puede encontrar.
 La pantalla muestra `nombre`. El código usa `id` para comparar clubes.
 Por eso el usuario lee «Deportivo Sur» y el programa busca `"sur"`.
 
-Busca `calendarioDemo` al final del archivo. Dentro de los corchetes hay
-un único partido, con `local: "norte"` y `visitante: "sur"`. Recuerda ese orden.
-Volveremos a este archivo cuando el servidor haga la búsqueda.
+Busca `calendarioDemo` al final del archivo. Allí se programan nueve partidos
+en memoria. Fíjate en los tres primeros.
+
+```ts
+programar("norte", "sur", "2027-01-15T21:00:00.000Z"),
+programar("puerto", "norte", "2027-01-22T20:00:00.000Z"),
+programar("sur", "sierra", "2027-01-23T18:00:00.000Z"),
+```
+
+`programar` recibe el local, el visitante y la fecha de inicio. Añade la liga,
+la temporada, el estado `"pendiente"` y un identificador como `"demo-puerto-norte"`.
+El 15 de enero Norte juega en casa. El 22 visita a Puerto Azul. Recuerda ese
+cambio de localía cuando veamos cómo se identifica al rival.
 
 ### 4. [club.ts](../modulos/comparacion/tipos/club.ts) — ¿Qué datos tiene un club?
 
@@ -90,7 +101,8 @@ export type Liga = {
 ```
 
 `Club[]` significa «una lista de clubes». En `ligaDemo` esa lista contiene a
-Norte y Sur. El formulario usa `liga.nombre` para mostrar «Liga de demostración»
+Atlético Norte, Deportivo Sur, Puerto Azul y Unión Sierra.
+El formulario usa `liga.nombre` para mostrar «Liga de demostración»
 y `liga.clubes` para llenar el selector local. La función `useFormularioEquipos`
 usa `liga.id` y `liga.temporada` al enviar la comparación. Ambos archivos
 importan el mismo tipo `Liga` para que TypeScript compruebe esos campos.
@@ -167,8 +179,8 @@ const visitantes = local
 
 Lee `condición ? A : B` como «si se cumple, usa A. En caso contrario, usa B».
 Si hay local, `filter` recorre la lista y conserva los clubes cuyo identificador
-es distinto (`!==`) del local. Si elegiste Norte, queda Sur. Si aún falta el
-local, `[]` deja la lista vacía.
+es distinto (`!==`) del local. Si elegiste Norte, quedan Deportivo Sur,
+Puerto Azul y Unión Sierra. Si aún falta el local, `[]` deja la lista vacía.
 
 **¿Cuándo puedes pulsar «Comparar»?**
 
@@ -188,7 +200,8 @@ falla alguna de esas condiciones.
 El formulario usa `SelectorEquipo` dos veces. El valor de `rol` distingue al
 local del visitante. El primero recibe todos los clubes y el segundo recibe
 los rivales disponibles. Si la lista está vacía, `disabled={clubes.length === 0}`
-desactiva el botón.
+desactiva el botón. La lista del local se abre hacia abajo. La del visitante
+usa `bottom-full mb-2` para abrirse hacia arriba y dejar espacio a las tres opciones.
 
 Busca la llamada a `useSelectorEquipo(clubes, elegido, onSeleccionar)`.
 El componente conecta las acciones que devuelve el hook con el botón.
@@ -261,8 +274,11 @@ src={club.escudo ?? "/club.svg"}
 
 El operador `??` usa el valor de la derecha cuando el de la izquierda es
 `null` o `undefined`. Norte trae [su escudo](../public/atletico-norte.svg).
-Sur omite ese campo y recibe el [icono genérico](../public/club.svg).
-`tamano = 26` indica el tamaño predeterminado en píxeles. La ficha le pasa `72`.
+También tienen escudo [Puerto Azul](../public/puerto-azul.svg) y
+[Unión Sierra](../public/union-sierra.svg). Sur omite ese campo y recibe el
+[icono genérico](../public/club.svg). Los selectores y los calendarios usan
+el tamaño predeterminado de 26 píxeles. La ficha pasa `72` para los dos
+equipos del enfrentamiento.
 
 ### 12. [seleccion.ts](../modulos/comparacion/servicios/seleccion.ts) — ¿Cuándo se borra el visitante al cambiar de local?
 
@@ -282,20 +298,23 @@ Supón que Norte juega en casa y Sur es visitante. Ahora eliges Sur como local.
 
 Si confirmas Norte como local, los identificadores son distintos y se conserva Sur.
 
-### 13. [comparacion.ts](../modulos/comparacion/tipos/comparacion.ts) — ¿Qué datos viajan al servidor?
+### 13. [comparacion.ts](../modulos/comparacion/tipos/comparacion.ts) — ¿Qué datos viajan entre el navegador y el servidor?
 
-Aquí aparecen cuatro nombres que conviene distinguir.
+Estos tipos describen la selección, los partidos y la respuesta.
 
 | Nombre | Qué representa |
 |---|---|
 | `Seleccion` | Los cuatro textos que envía el navegador. Liga, temporada, local y visitante. |
 | `Partido` | Un identificador y una fecha que puede ser `null`. |
+| `PartidoPosterior` | Un encuentro posterior con identificador, fecha y los dos clubes completos, `local` y `visitante`. |
+| `ProximoRival` | Una fila del calendario de un equipo con `partidoId`, `fecha` y un solo club, `rival`. |
 | `Comparacion` | La selección junto con el resultado oficial o hipotético. |
 | `Calendario` | Una interfaz que indica qué funciones debe ofrecer cualquier calendario. |
 
 En `Comparacion`, `&` combina los campos de la selección con los del resultado.
 La barra `|` separa las dos posibilidades. Solo la opción `"oficial"` incluye
-`partidoId` y `fecha`.
+`partidoId`, `fecha` y `calendarios`. Dentro de `calendarios`, tanto `local`
+como `visitante` son listas de tipo `ProximoRival[]`.
 
 **Vuelve a `comparar()` en [use-formulario-equipos.ts](../modulos/comparacion/hooks/use-formulario-equipos.ts).**
 El botón llama a esta función mediante `onClick={comparar}`. Si `puedeComparar`
@@ -324,8 +343,8 @@ Next.js dirige la petición a la función `POST`. Aquí empieza el código del s
 
 1. `await request.json()` convierte el texto recibido en datos de JavaScript. Si el texto está mal escrito, el bloque `catch` devuelve un error `400`.
 2. `leerSeleccion(cuerpo)` revisa los cuatro campos. Si falla, la función termina con otro `400`.
-3. `resolverComparacion(seleccion, calendarioDemo)` comprueba los clubes y busca el partido.
-4. `Response.json(resultado, { status })` envía al navegador el resultado y un código HTTP.
+3. `resolverComparacion(seleccion, calendarioDemo)` comprueba los clubes, busca el partido y prepara ambos calendarios si el cruce es oficial.
+4. `Response.json(resultado, { status })` envía la ficha completa y un código HTTP. Una sola respuesta contiene los dos calendarios del partido oficial.
 
 ```ts
 const status = "error" in resultado ? 422 : 200;
@@ -381,7 +400,7 @@ if (!clubes.includes(local) || !clubes.includes(visitante)) {
 }
 ```
 
-- `includes` busca un valor en la lista. En la demo, la lista es `["norte", "sur"]`.
+- `includes` busca un valor en la lista. En la demo, la lista es `["norte", "sur", "puerto", "sierra"]`.
 - `!` invierte el resultado. Por eso `!clubes.includes(local)` pregunta si falta el local.
 - `||` significa «o». Basta con que falte uno de los dos clubes para devolver el error.
 
@@ -391,13 +410,13 @@ Sur–Norte superan esta validación.** La diferencia aparece al buscar el encue
 #### Regresa a [liga-demo.ts](../modulos/comparacion/mocks/liga-demo.ts) y busca `proximoPendiente`
 
 `crearCalendarioDemo(partidos)` recibe una lista de encuentros y devuelve
-dos funciones. `clubesHabilitados` usa `map` para obtener la lista de
-identificadores. `proximoPendiente` busca un partido con este código.
+un objeto con tres métodos. Ya vimos `clubesHabilitados`. Los otros dos,
+`proximoPendiente` y `partidosPosteriores`, comparten la función interna
+`pendientes`, que conserva los encuentros pendientes de la liga y temporada
+seleccionadas. Para buscar el cruce, `proximoPendiente` aplica otro filtro.
 
 ```ts
-const [partido] = partidos.filter((p) =>
-  p.estado === "pendiente" &&
-  p.liga === liga && p.temporada === temporada &&
+const [partido] = pendientes(seleccion).filter((p) =>
   p.local === local && p.visitante === visitante
 ).sort(ordenarPartidos);
 ```
@@ -407,18 +426,27 @@ const [partido] = partidos.filter((p) =>
 3. `const [partido]` toma el primer elemento. Si la lista quedó vacía, `partido` vale `undefined`.
 
 La condición decisiva es `p.local === local && p.visitante === visitante`.
-El partido guardado tiene a Norte en casa. Si pides a Sur en casa, ya falla la primera comparación.
+En la demo hay un partido de Norte en casa contra Sur. Sur también juega
+en casa otras fechas, pero en ninguna recibe a Norte.
 
 #### Regresa a [resolver-comparacion.ts](../modulos/comparacion/servicios/resolver-comparacion.ts)
 
 ```ts
 const partido = await calendario.proximoPendiente(resultado);
 if (!partido) return { ...resultado, tipo: "hipotetico" };
+
+const posteriores = partido.fecha === null
+  ? []
+  : await calendario.partidosPosteriores(resultado, partido.fecha);
 return {
   ...resultado,
   tipo: "oficial",
   partidoId: partido.id,
   fecha: partido.fecha,
+  calendarios: {
+    local: proximosRivales(posteriores, resultado.local),
+    visitante: proximosRivales(posteriores, resultado.visitante),
+  },
 };
 ```
 
@@ -427,12 +455,49 @@ los campos de la ficha correspondiente.
 
 | Qué devuelve la búsqueda | Qué devuelve el servicio | Qué ves |
 |---|---|---|
-| El partido de Norte contra Sur | `tipo: "oficial"` con identificador y fecha | 15 de enero de 2027, 18:00 |
-| `undefined` al buscar Sur contra Norte | `tipo: "hipotetico"` | La ficha sin fecha |
-| Un partido con `fecha: null` | `tipo: "oficial"` con identificador y fecha nula | «Por confirmar» |
+| El partido de Norte contra Sur | `tipo: "oficial"` con fecha y ambos calendarios | 15 de enero de 2027, 18:00 y cuatro partidos posteriores por equipo |
+| `undefined` al buscar Sur contra Norte | `tipo: "hipotetico"` | La ficha sin fecha ni calendarios |
+| Un partido con `fecha: null` | `tipo: "oficial"` con fecha nula y dos listas vacías | «Por confirmar» y los encabezados de ambos calendarios |
 
 El tercer caso se simula en las pruebas. La clave es que `if (!partido)`
 pregunta por el encuentro completo. Un encuentro puede existir aunque falte la fecha.
+
+#### ¿Cómo se obtiene la primera fila de cada calendario?
+
+En [liga-demo.ts](../modulos/comparacion/mocks/liga-demo.ts), busca
+`partidosPosteriores`. La función toma como punto de partida la fecha y hora
+del partido seleccionado. `Date.parse` convierte cada fecha en milisegundos
+para comparar instantes, incluso si las horas vienen en zonas distintas.
+
+```ts
+p.fecha !== null && Date.parse(p.fecha) > corte &&
+(clubes.includes(p.local) || clubes.includes(p.visitante))
+```
+
+El signo `>` excluye el encuentro que estás mirando y cualquier otro que
+empiece a la misma hora. Basta con que Norte o Sur participe en cualquiera
+de los dos puestos. Después, `sort(ordenarPartidos)` ordena los encuentros
+y `obtenerClub` sustituye cada identificador por los datos del club.
+
+En [resolver-comparacion.ts](../modulos/comparacion/servicios/resolver-comparacion.ts),
+`proximosRivales` recorre esa lista una vez para Norte y otra para Sur.
+
+```ts
+if (local.id !== club && visitante.id !== club) continue;
+const rival = local.id === club ? visitante : local;
+rivales.push({ partidoId: id, fecha, rival });
+```
+
+`continue` salta los encuentros en los que el club no participa. Si juega
+en casa, su rival es el visitante. Si juega fuera, su rival es el local.
+
+| Partido posterior | Lista de la ficha Norte–Sur | Primer rival que aparece |
+|---|---|---|
+| 22 de enero, Puerto Azul recibe a Norte | `calendarios.local` | Puerto Azul |
+| 23 de enero, Sur recibe a Unión Sierra | `calendarios.visitante` | Unión Sierra |
+
+**La clave es que `calendarios.local` siempre pertenece al local del partido
+que abriste.** Por eso el viaje de Norte a Puerto Azul aparece en esa lista.
 
 ## Resultado
 
@@ -442,7 +507,10 @@ De vuelta en el navegador, `comparar()` lee la respuesta con
 `await respuesta.json()`. Si la petición tuvo éxito y el tipo es `"oficial"`
 o `"hipotetico"`, el hook llama a `setEstado(datos)`. React vuelve a ejecutar
 `FormularioEquipos`. Con ambos clubes elegidos y la respuesta guardada, el
-componente muestra `FichaComparacion`.
+componente muestra `FichaComparacion`. Fíjate en `comparacion={estado}` en
+[formulario-equipos.tsx](../modulos/comparacion/componentes/formulario-equipos.tsx).
+La respuesta que el hook guardó como `estado` llega a la ficha con el nombre
+`comparacion`.
 
 Si el servidor rechaza la selección, el hook guarda `tipo: "error"` y el
 motivo. Si falla la conexión, usa el mensaje «No se pudo validar el cruce.
@@ -460,6 +528,24 @@ Aquí `&&` permite mostrar `FechaPartido` solo si `esOficial` es verdadero.
 `Intl.DateTimeFormat` para mostrar la hora de Santiago. Si recibe `null`,
 muestra «Por confirmar». La función `Equipo` dibuja cada club junto a su rol.
 
+**¿Quién entrega los partidos a cada calendario?** Debajo de la fecha, la
+ficha comprueba otra vez `esOficial`. Si se cumple, usa el mismo componente
+dos veces y le pasa una lista distinta en cada caso.
+
+```tsx
+<CalendarioEquipo
+  equipo={local.nombre}
+  partidos={comparacion.calendarios.local}
+/>
+<CalendarioEquipo
+  equipo={visitante.nombre}
+  partidos={comparacion.calendarios.visitante}
+/>
+```
+
+El nombre del encabezado viene del club elegido en el formulario.
+La lista de partidos viene de la respuesta de `POST /api/comparaciones`.
+
 **¿Por qué «Volver» conserva los clubes?** El formulario entrega a la ficha
 la función del hook mediante `onVolver={volver}`. El botón de la ficha la
 ejecuta con `onClick={onVolver}`. Busca su definición en el
@@ -474,7 +560,52 @@ function volver() {
 Solo cambia `estado`. Como nadie llamó a `setEquipos`, React todavía recuerda
 los dos clubes. Al recargar la página, el formulario se crea de nuevo con `{}`.
 
-### 19. [app/globals.css](../app/globals.css) — ¿Qué cambia el aspecto de la pantalla?
+### 19. [calendario-equipo.tsx](../modulos/comparacion/componentes/calendario-equipo.tsx) — ¿Cómo se muestra cada rival?
+
+Busca la definición de las dos *props* y la línea donde se reciben.
+
+```tsx
+type CalendarioEquipoProps = {
+  equipo: string;
+  partidos: ProximoRival[];
+};
+
+export function CalendarioEquipo({ equipo, partidos }: CalendarioEquipoProps) {
+```
+
+Las llaves de `{ equipo, partidos }` extraen las dos propiedades que pasó
+la ficha. En el primer calendario, `equipo` vale `"Atlético Norte"` y
+`partidos` contiene cuatro encuentros. Este es el primer elemento de esa
+lista, `partidos[0]`.
+
+```json
+{
+  "partidoId": "demo-puerto-norte",
+  "fecha": "2027-01-22T20:00:00.000Z",
+  "rival": {
+    "id": "puerto",
+    "nombre": "Puerto Azul",
+    "escudo": "/puerto-azul.svg"
+  }
+}
+```
+
+El componente usa `equipo` en el encabezado y en la etiqueta accesible
+«Próximos rivales de Atlético Norte». Luego `partidos.map` crea una fila
+`<li>` por encuentro en el orden recibido.
+
+| Dato | Cómo lo usa la fila |
+|---|---|
+| `partidoId` | `key={partidoId}` permite a React distinguir dos partidos contra Puerto Azul aunque se repita el rival. El identificador queda oculto. |
+| `fecha` | `<time>` conserva la fecha completa en `dateTime`. La expresión `fechaCorta.format(new Date(fecha))` muestra «22-ene» en la zona horaria de Santiago. |
+| `rival` | `<IdentidadClub club={rival} />` muestra el escudo y el nombre de Puerto Azul. |
+
+Así se completa la primera fila. `CalendarioEquipo` recibe los rivales
+ya ordenados y los muestra directamente. La petición y el estado de carga
+pertenecen a `useFormularioEquipos`, por lo que cada calendario puede
+mostrarse sin hacer otra petición ni mantener un estado propio.
+
+### 20. [app/globals.css](../app/globals.css) — ¿Qué cambia el aspecto de la pantalla?
 
 Busca `.comparar:disabled`. El punto selecciona los elementos que tienen la
 clase `comparar`. La parte `:disabled` aplica esos estilos cuando el botón está
@@ -484,7 +615,13 @@ deshabilitado. React decide cuándo desactivarlo y CSS le da el fondo gris.
 carga [la flecha](../public/flecha.svg). Las reglas `@media` ajustan tamaños
 y espacios según el ancho o el alto de la pantalla.
 
-### 20. [datos/esquema.ts](../datos/esquema.ts) — ¿Dónde se guardan los partidos?
+En móvil, la ficha sigue el orden del JSX. Primero aparece el enfrentamiento,
+después el calendario del local y debajo el del visitante. A partir de
+`64rem` de ancho, `.ficha-oficial` crea tres columnas. La regla
+`.ficha-oficial .enfrentamiento` reserva la columna central para el partido.
+Los calendarios ocupan los espacios libres a izquierda y derecha.
+
+### 21. [datos/esquema.ts](../datos/esquema.ts) — ¿Dónde se guardan los partidos?
 
 Hoy los partidos viven en la lista de `liga-demo.ts`. Este archivo contiene
 una definición de ejemplo para PostgreSQL escrita con Drizzle.
@@ -512,8 +649,8 @@ código de la respuesta sea 422». Si se recibe otro valor, la prueba falla.
 |---|---|
 | [seleccion.test.ts](../modulos/comparacion/tests/seleccion.test.ts) | `{ ...visitante }` crea una copia del club. La prueba comprueba que `cambiarLocal` reconoce al mismo club por su `id`. |
 | [validar-comparacion.test.ts](../modulos/comparacion/tests/validar-comparacion.test.ts) | La función de prueba `clubesHabilitados` cambia la lista según la liga o la temporada para comprobar los rechazos. |
-| [resolver-comparacion.test.ts](../modulos/comparacion/tests/resolver-comparacion.test.ts) | `crearCalendarioDemo` permite probar otras fechas y partidos. Un caso provoca un error para comprobar que el servicio lo comunica. |
-| [comparaciones-http.test.ts](../modulos/comparacion/tests/comparaciones-http.test.ts) | `enviar` construye una petición y llama a `POST` directamente. `test.each` repite la misma prueba con distintos datos. |
+| [resolver-comparacion.test.ts](../modulos/comparacion/tests/resolver-comparacion.test.ts) | Prueba con partidos desordenados, simultáneos y de otras ediciones. Comprueba qué rivales quedan, en qué orden y cómo cambia el rival según la localía. |
+| [comparaciones-http.test.ts](../modulos/comparacion/tests/comparaciones-http.test.ts) | Llama a `POST` directamente. Abre Unión Sierra–Deportivo Sur y comprueba que cada lista incluya solo el partido que le queda a ese club. También prueba los rechazos `400` y `422`. |
 
 ### Pruebas de la pantalla con Playwright
 
@@ -521,10 +658,11 @@ código de la respuesta sea 422». Si se recibe otro valor, la prueba falla.
 |---|---|
 | [helpers/clubes.ts](../e2e/comparacion/helpers/clubes.ts) | Define funciones compartidas para elegir clubes, verificar imágenes y comprobar que cada club aparezca en su puesto. |
 | [equipo-local.spec.ts](../e2e/comparacion/equipo-local.spec.ts) | Elige un club con `tap()` en móvil y `click()` en escritorio. Prueba las flechas, Inicio, Fin, Enter y espacio. Comprueba que Escape y Tab cierren la lista sin cambiar la elección. |
-| [equipo-visitante.spec.ts](../e2e/comparacion/equipo-visitante.spec.ts) | Comprueba que solo quede un rival y que el botón se active al elegirlo. Luego cambia el local. |
+| [equipo-visitante.spec.ts](../e2e/comparacion/equipo-visitante.spec.ts) | Comprueba que se vean los tres clubes distintos del local, que elegir uno active «Comparar» y que se pueda invertir la localía. |
 | [validar-comparacion.spec.ts](../e2e/comparacion/validar-comparacion.spec.ts) | Modifica el primer envío para repetir un club. Comprueba la alerta y vuelve a intentarlo con los valores correctos. |
 | [partido-oficial.spec.ts](../e2e/comparacion/partido-oficial.spec.ts) | Revisa la respuesta y la hora visible. En otra prueba, `route.fulfill` simula una respuesta con fecha nula. |
-| [cruce-hipotetico.spec.ts](../e2e/comparacion/cruce-hipotetico.spec.ts) | Elige Sur como local, comprueba que la fecha esté ausente, vuelve e invierte los equipos sin recargar la página. |
+| [cruce-hipotetico.spec.ts](../e2e/comparacion/cruce-hipotetico.spec.ts) | Abre Sur–Norte, comprueba que se omitan la fecha y los calendarios, vuelve e invierte los equipos sin recargar la página. |
+| [proximos-rivales.spec.ts](../e2e/comparacion/proximos-rivales.spec.ts) | Verifica los encabezados, las fechas, los escudos y los nombres de los rivales. Usa `boundingBox()` para comprobar la posición de ambos calendarios en escritorio y móvil. |
 
 ## Configuración
 
@@ -542,15 +680,16 @@ Estos archivos indican a las herramientas cómo ejecutar o revisar el proyecto.
 
 ## Ejercicio para comprobar que lo entendiste
 
-Sin modificar archivos, imagina qué pasaría si en `liga-demo.ts` cambiaras
-solo la fecha del partido a `null`. ¿Qué título verías y qué mostraría la ficha?
+Elige **Puerto Azul** como local y **Atlético Norte** como visitante.
+Antes de pulsar «Comparar», intenta predecir qué rival verás primero en cada
+calendario. ¿Aparecerá el partido de Norte contra Sur del 15 de enero?
 
 <details>
 <summary>Ver la respuesta paso a paso</summary>
 
-1. `proximoPendiente` seguiría encontrando a Norte contra Sur, porque la fecha no interviene en el filtro.
-2. `resolverComparacion` recibiría un objeto y devolvería `tipo: "oficial"`.
-3. `FichaComparacion` mostraría «Partido oficial» y llamaría a `FechaPartido`.
-4. `FechaPartido` recibiría `null` y mostraría «Por confirmar».
+1. `proximoPendiente` encuentra el partido del 22 de enero entre Puerto Azul y Norte.
+2. `partidosPosteriores` excluye el encuentro del 15 y el del propio 22. También descarta Sur–Unión Sierra del 23 porque ninguno de los dos clubes seleccionados participa.
+3. En `calendarios.local`, el primer rival de Puerto Azul es Deportivo Sur, el 31 de enero.
+4. En `calendarios.visitante`, el primer rival de Norte es Unión Sierra, el 30 de enero. Norte juega ese partido en casa y sigue siendo el visitante de la ficha que abriste.
 
 </details>

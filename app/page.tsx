@@ -31,7 +31,7 @@ export default function Home() {
           </p>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[640px] px-4">
+      <main className="mx-auto w-full px-4">
         <section className="tarjeta rounded-3xl bg-white">
           <FormularioEquipos liga={ligaDemo} />
         </section>
