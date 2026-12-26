@@ -1,5 +1,7 @@
 import type { Club } from "../tipos/club";
-import type { Calendario, Partido, Seleccion } from "../tipos/comparacion";
+import type {
+  Calendario, Edicion, Partido, Seleccion,
+} from "../tipos/comparacion";
 
 export const ligaDemo = {
   id: "demo",
@@ -17,9 +19,12 @@ export const ligaDemo = {
   ] satisfies Club[],
 };
 
+export const edicionDemo = { liga: ligaDemo.id, temporada: ligaDemo.temporada };
+
 type PartidoDemo = Seleccion & Partido & {
   estado: "pendiente" | "finalizado";
 };
+type PartidoConFecha = PartidoDemo & { fecha: string };
 
 function obtenerClub(id: string) {
   const club = ligaDemo.clubes.find((club) => club.id === id);
@@ -37,10 +42,25 @@ function ordenarPartidos(a: Partido, b: Partido) {
   return a.id.localeCompare(b.id);
 }
 
+function conClubes({ id, fecha, local, visitante }: PartidoConFecha) {
+  return {
+    id, fecha,
+    local: obtenerClub(local),
+    visitante: obtenerClub(visitante),
+  };
+}
+
 export function crearCalendarioDemo(partidos: PartidoDemo[]): Calendario {
-  function pendientes({ liga, temporada }: Seleccion) {
+  function pendientes({ liga, temporada }: Edicion) {
+    if (liga !== ligaDemo.id || temporada !== ligaDemo.temporada) return [];
     return partidos.filter((p) =>
       p.estado === "pendiente" && p.liga === liga && p.temporada === temporada
+    );
+  }
+
+  function programados(edicion: Edicion) {
+    return pendientes(edicion).filter(
+      (p): p is PartidoConFecha => p.fecha !== null,
     );
   }
 
@@ -56,20 +76,23 @@ export function crearCalendarioDemo(partidos: PartidoDemo[]): Calendario {
       ).sort(ordenarPartidos);
       if (partido) return { id: partido.id, fecha: partido.fecha };
     },
+    async partidosProgramados(edicion) {
+      return programados(edicion).sort(ordenarPartidos).map(conClubes);
+    },
+    async partidoPorId(edicion, id) {
+      const partido = programados(edicion).find((p) => p.id === id);
+      if (partido) return conClubes(partido);
+    },
     async partidosPosteriores(seleccion, fecha) {
       const corte = Date.parse(fecha);
       const clubes = [seleccion.local, seleccion.visitante];
-      return pendientes(seleccion)
-        .filter((p): p is PartidoDemo & { fecha: string } =>
-          p.fecha !== null && Date.parse(p.fecha) > corte &&
+      return programados(seleccion)
+        .filter((p) =>
+          Date.parse(p.fecha) > corte &&
           (clubes.includes(p.local) || clubes.includes(p.visitante))
         )
         .sort(ordenarPartidos)
-        .map(({ id, fecha, local, visitante }) => ({
-          id, fecha,
-          local: obtenerClub(local),
-          visitante: obtenerClub(visitante),
-        }));
+        .map(conClubes);
     },
   };
 }
@@ -79,8 +102,7 @@ function programar(
 ): PartidoDemo {
   return {
     id: `demo-${local}-${visitante}`,
-    liga: ligaDemo.id,
-    temporada: ligaDemo.temporada,
+    ...edicionDemo,
     local, visitante, fecha,
     estado: "pendiente",
   };

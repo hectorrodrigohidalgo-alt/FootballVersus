@@ -1,14 +1,11 @@
 import type { ProximoRival } from "../tipos/comparacion";
+import { fechaCorta } from "./formatos-fecha";
 import { IdentidadClub } from "./identidad-club";
 
 type CalendarioEquipoProps = {
   equipo: string;
   partidos: ProximoRival[];
 };
-
-const fechaCorta = new Intl.DateTimeFormat("es-CL", {
-  timeZone: "America/Santiago", day: "2-digit", month: "short",
-});
 
 export function CalendarioEquipo({ equipo, partidos }: CalendarioEquipoProps) {
   return (

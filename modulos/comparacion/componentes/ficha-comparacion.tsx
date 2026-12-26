@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { Club } from "../tipos/club";
 import type { Comparacion } from "../tipos/comparacion";
 import { CalendarioEquipo } from "./calendario-equipo";
+import { dia, hora } from "./formatos-fecha";
 import { IdentidadClub } from "./identidad-club";
 
 type FichaComparacionProps = {
@@ -8,16 +10,23 @@ type FichaComparacionProps = {
   comparacion: Comparacion;
   local: Club;
   visitante: Club;
-  onVolver: () => void;
+  onVolver?: () => void;
 };
 
-const zona = "America/Santiago";
-const dia = new Intl.DateTimeFormat("es-CL", {
-  timeZone: zona, dateStyle: "long",
-});
-const hora = new Intl.DateTimeFormat("es-CL", {
-  timeZone: zona, timeStyle: "short", hourCycle: "h23",
-});
+function Volver() {
+  return (
+    <>
+      <svg
+        width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+        strokeLinejoin="round" aria-hidden="true"
+      >
+        <path d="M20 12H4m7-7-7 7 7 7" />
+      </svg>
+      Volver
+    </>
+  );
+}
 
 function Equipo({ club, rol }: { club: Club; rol: "Local" | "Visitante" }) {
   return (
@@ -54,16 +63,13 @@ export function FichaComparacion({
   return (
     <>
       <div className="portada cabecera-ficha rounded-t-3xl text-white">
-        <button type="button" autoFocus onClick={onVolver}>
-          <svg
-            width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-            strokeLinejoin="round" aria-hidden="true"
-          >
-            <path d="M20 12H4m7-7-7 7 7 7" />
-          </svg>
-          Volver
-        </button>
+        {onVolver ? (
+          <button type="button" autoFocus onClick={onVolver}>
+            <Volver />
+          </button>
+        ) : (
+          <Link href="/proximos-partidos"><Volver /></Link>
+        )}
         <h1>{esOficial ? "Partido oficial" : "Cruce hipotético"}</h1>
       </div>
       <div className={`grid items-start gap-6 px-4 py-7 sm:p-8

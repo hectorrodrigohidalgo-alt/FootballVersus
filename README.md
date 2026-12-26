@@ -15,6 +15,12 @@ quedan vacíos hasta conocer el inicio del encuentro.
 se abre «Cruce hipotético» con Deportivo Sur como local y Atlético Norte
 como visitante, sin bloque de fecha ni calendarios.
 
+Desde la cabecera, [Próximos partidos](http://localhost:3000/proximos-partidos)
+muestra los nueve encuentros pendientes con fecha confirmada de la liga
+de demostración, en orden cronológico y con la hora de Santiago. Pulsa
+un encuentro para abrir su ficha oficial y consultar los próximos rivales
+de ambos clubes. «Volver» te devuelve al calendario.
+
 `POST /api/comparaciones` acepta, por ejemplo, este cuerpo JSON
 
 ```json
@@ -50,6 +56,6 @@ Para verificar los tipos y compilar, ejecuta `npm.cmd run typecheck` y
 Para probar el cambio de local, las reglas de selección y el contrato
 HTTP, ejecuta `npx.cmd vitest run modulos`.
 
-Para comprobar las HU 01 a 06 en escritorio y móvil, instala Chromium con
+Para comprobar las HU 01 a 07 en escritorio y móvil, instala Chromium con
 `npx.cmd playwright install chromium` y ejecuta `npm.cmd run test:e2e`.
 Playwright inicia su propio servidor de desarrollo en el puerto 3100.

@@ -122,7 +122,7 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
 | 06 | Como aficionado, quiero consultar los próximos partidos de liga de ambos equipos desde la ficha oficial para saber a qué rivales se enfrentarán después del encuentro que estoy analizando. | Cada equipo tiene su propio calendario hasta el final de la temporada. En escritorio aparece junto al equipo correspondiente y en móvil los calendarios se muestran uno debajo del otro. [Ver criterios](#hu-06-consultar-los-próximos-rivales-en-la-ficha-oficial) |
-| 07 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. |
+| 07 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. [Ver criterios](#hu-07-consultar-los-próximos-partidos-de-liga) |
 | 08 | Como aficionado, quiero consultar los próximos rivales también al simular un cruce. | En la simulación, ambos calendarios parten del momento de la consulta. En escritorio aparecen lado a lado y en móvil uno debajo del otro. |
 | 09 | Como aficionado, quiero entender el calendario aunque falten datos. | Un rival conocido sin fecha aparece al final con «Por confirmar». Un escudo ausente se sustituye por un icono. Tras la última jornada aparece «Sin más partidos de liga programados». |
 
@@ -145,6 +145,24 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 - Verificar el filtrado, el orden y la identificación del rival con Vitest y la distribución de ambos calendarios en móvil y escritorio con Playwright.
 
 **Fuera de alcance.** El calendario general de la liga (HU 07), los calendarios de cruces hipotéticos (HU 08), el tratamiento de fechas sin confirmar, escudos ausentes y fin de temporada (HU 09), las estadísticas, los pronósticos y la integración con datos reales (HU 18).
+
+### HU 07. Consultar los próximos partidos de liga
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Acceso al calendario.** **Dado** que estoy en «Comparar equipos», **cuando** pulso «Próximos partidos» en la cabecera, **entonces** accedo a una pantalla propia con el calendario de la liga y temporada habilitadas, sin necesidad de seleccionar equipos.
+- [x] **CA-02 · Listado de partidos.** **Dado** que existen partidos pendientes con fecha confirmada, **cuando** consulto el calendario en móvil o escritorio, **entonces** veo todos los encuentros pendientes de la temporada con fecha asignada, ordenados cronológicamente. Cada fila muestra la fecha, la hora de Santiago, el escudo y el nombre de ambos equipos, distinguiendo al local del visitante.
+- [x] **CA-03 · Apertura de la ficha.** **Dado** que estoy consultando el calendario, **cuando** pulso un encuentro, **entonces** se abre la ficha oficial del partido elegido con los próximos rivales de ambos equipos. Al pulsar «Volver», regreso al calendario.
+
+**Plan de implementación**
+
+- Incorporar una navegación en la cabecera entre «Comparar equipos» y «Próximos partidos», con una pantalla independiente para cada opción.
+- Consultar los partidos pendientes con fecha confirmada de la liga y temporada habilitadas, reutilizando los datos y la ordenación existentes.
+- Presentar los encuentros mediante una lista adaptable a móvil y escritorio, reutilizando los escudos, nombres y formatos de fecha existentes.
+- Abrir cada encuentro mediante su identificador, reutilizar la ficha oficial de la HU 06 y permitir regresar al calendario.
+- Verificar el filtrado, el orden y la apertura del encuentro exacto con Vitest y comprobar la navegación en móvil y escritorio con Playwright.
+
+**Fuera de alcance.** Los calendarios de cruces hipotéticos (HU 08), los encuentros sin fecha confirmada y el tratamiento del fin de temporada (HU 09), los filtros por jornada, las estadísticas, los pronósticos y la integración con datos reales (HU 18).
 
 ## 3. Entender los antecedentes
 

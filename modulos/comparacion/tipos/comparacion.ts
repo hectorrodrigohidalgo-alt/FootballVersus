@@ -1,15 +1,18 @@
 import type { Club } from "./club";
 
-export type Seleccion = {
+export type Edicion = {
   liga: string;
   temporada: string;
+};
+
+export type Seleccion = Edicion & {
   local: string;
   visitante: string;
 };
 
 export type Partido = { id: string; fecha: string | null };
 
-export type PartidoPosterior = {
+export type PartidoProgramado = {
   id: string;
   fecha: string;
   local: Club;
@@ -35,7 +38,11 @@ export type Comparacion = Seleccion & (
 export interface Calendario {
   clubesHabilitados(liga: string, temporada: string): Promise<string[]>;
   proximoPendiente(seleccion: Seleccion): Promise<Partido | undefined>;
+  partidosProgramados(edicion: Edicion): Promise<PartidoProgramado[]>;
+  partidoPorId(
+    edicion: Edicion, id: string,
+  ): Promise<PartidoProgramado | undefined>;
   partidosPosteriores(
     seleccion: Seleccion, fecha: string,
-  ): Promise<PartidoPosterior[]>;
+  ): Promise<PartidoProgramado[]>;
 }
