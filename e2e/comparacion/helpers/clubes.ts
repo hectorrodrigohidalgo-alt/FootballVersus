@@ -3,6 +3,8 @@ import { expect, type Locator, type Page } from "playwright/test";
 export const clubes = [
   { id: "norte", nombre: "Atlético Norte", imagen: "/atletico-norte.svg" },
   { id: "sur", nombre: "Deportivo Sur", imagen: "/club.svg" },
+  { id: "puerto", nombre: "Puerto Azul", imagen: "/puerto-azul.svg" },
+  { id: "sierra", nombre: "Unión Sierra", imagen: "/union-sierra.svg" },
 ];
 
 type ClubEsperado = (typeof clubes)[number];
@@ -20,11 +22,13 @@ export async function verificarEquiposFicha(
   }
 }
 
-export async function elegirEquipos(page: Page, nombreLocal: string) {
+export async function elegirEquipos(
+  page: Page, nombreLocal: string, nombreVisitante: string,
+) {
   await page.getByRole("combobox", { name: "Equipo local" }).click();
   await page.getByRole("option", { name: nombreLocal }).click();
   await page.getByRole("combobox", { name: "Equipo visitante" }).click();
-  await page.getByRole("listbox").getByRole("option").click();
+  await page.getByRole("option", { name: nombreVisitante }).click();
 }
 
 export async function verificarClub(fila: Locator, club: ClubEsperado) {

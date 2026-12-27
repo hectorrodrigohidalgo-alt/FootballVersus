@@ -7,7 +7,7 @@ test("mostrar el rechazo del servidor y permitir reintentar", async ({
   page,
 }) => {
   await page.goto("/");
-  await elegirEquipos(page, clubes[0].nombre);
+  await elegirEquipos(page, clubes[0].nombre, clubes[1].nombre);
   const comparar = page.getByRole("button", { name: "Comparar" });
   await page.route(ruta, (route, request) => {
     const datos = request.postDataJSON();

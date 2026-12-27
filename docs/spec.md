@@ -35,11 +35,15 @@ La ficha mostrará primero el pronóstico. Debajo aparecerán la secuencia de vi
 
 ### Próximos partidos de liga
 
-Cada equipo tendrá su propio calendario hasta el final de la misma temporada de liga. En una ficha oficial se mostrarán los encuentros posteriores al partido seleccionado. En una simulación se mostrarán los encuentros pendientes desde el momento de la consulta. En escritorio ambos calendarios aparecerán lado a lado. En móvil se mostrarán uno debajo del otro.
+«Próximos partidos» y los calendarios de una simulación incluirán los encuentros pendientes de la liga y temporada habilitadas desde el instante de la consulta, inclusive, y todos los pendientes sin fecha. El servidor tomará una única hora por consulta. El listado mostrará las fechas y horas en la zona de Santiago y permitirá abrir cada encuentro por su identificador, incluso sin fecha.
+
+Cada equipo tendrá su propio calendario hasta el final de la temporada. En escritorio ambos calendarios aparecerán lado a lado. En móvil se mostrarán uno debajo del otro.
+
+En una ficha oficial se excluirá el propio partido. Si ambos encuentros tienen fecha, solo se incluirá el que comience después del seleccionado. Si falta alguna de las dos fechas, se incluirán los encuentros de jornadas posteriores. Cuando falte una jornada necesaria para determinar el orden, las filas afectadas se identificarán con «Pendientes de programación».
 
 El nombre del equipo encabezará su calendario. **Cada fila mostrará únicamente la fecha, el escudo del rival y el nombre del rival**, tanto para los partidos en casa como para las salidas. Los encuentros se ordenarán por fecha. Una reprogramación actualizará la fila y su posición.
 
-Si se conoce el rival de un encuentro posterior pero falta la fecha, la fila llevará «Por confirmar» y aparecerá al final. Si falta el escudo, se utilizará un icono de club. Si se trata de la última jornada del equipo, se mostrará «Sin más partidos de liga programados». Los calendarios seguirán disponibles cuando el pronóstico esté pendiente.
+En todos los calendarios, los encuentros sin fecha aparecerán al final con «Por confirmar», ordenados por jornada y luego por identificador. Si falta el escudo, se utilizará un icono de club. Cada calendario vacío, sea de la liga o de un equipo, mostrará «Sin más partidos de liga programados». Los calendarios seguirán disponibles cuando el pronóstico esté pendiente.
 
 ## 3. Partidos utilizados para el pronóstico
 

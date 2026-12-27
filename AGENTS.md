@@ -30,6 +30,23 @@ Mantén los endpoints de Next.js en `app/api/`. Agrupa las pruebas de
 Playwright en `e2e/<funcionalidad>/` y sus utilidades compartidas en
 `e2e/<funcionalidad>/helpers/`.
 
+### Organización de componentes
+
+Guarda los elementos de la estructura general de la aplicación, como la
+navegación de la cabecera, en `app/componentes/`. Dentro de cada módulo,
+agrupa los componentes por la sección de la interfaz a la que pertenecen.
+En `modulos/comparacion/componentes/` usa estas carpetas.
+
+| Carpeta | Contenido |
+|---|---|
+| `seleccion/` | Formulario y selector de equipos. |
+| `ficha/` | Presentación del partido oficial y del cruce hipotético. |
+| `calendarios/` | Calendarios de liga y de equipo, incluido el aviso de fin de temporada. |
+| `compartidos/` | Componentes y formatos de presentación utilizados por varias secciones del módulo, como la identidad del club y los formatos de fecha. |
+
+Mantén los auxiliares pequeños de uso privado junto al componente que los
+utiliza. Crea una nueva carpeta solo cuando haya una sección que la necesite.
+
 ### Separación de presentación y lógica en React
 
 Al planificar e implementar una historia, revisa las responsabilidades de
@@ -58,7 +75,8 @@ Por ejemplo, el formulario de comparación podría distribuirse así.
 ```text
 modulos/comparacion/
 ├── componentes/
-│   └── formulario-equipos.tsx
+│   └── seleccion/
+│       └── formulario-equipos.tsx
 ├── hooks/
 │   └── use-formulario-equipos.ts
 └── servicios/
@@ -108,7 +126,7 @@ Esta ruta resuelve qué ficha abrir. Representa el primer hito con dos clubes y 
 El formulario conserva el orden elegido. Al recibir la respuesta, usa `tipo` para abrir la ficha y `error` para mostrar un rechazo de la selección.
 
 ```typescript
-// modulos/comparacion/componentes/formulario-equipos.tsx
+// modulos/comparacion/componentes/seleccion/formulario-equipos.tsx
 const respuesta = await fetch("/api/comparaciones", {
   method: "POST",
   headers: { "Content-Type": "application/json" },

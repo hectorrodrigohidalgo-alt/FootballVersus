@@ -121,10 +121,128 @@ Al detallar una historia, sigue el formato de las HU 01 y 02.
 
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
-| 06 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. |
-| 07 | Como aficionado, quiero ver qué rivales le quedan a cada club después del partido que estoy analizando. | Cada calendario empieza después del encuentro seleccionado y termina con la temporada. Bajo el nombre del club, cada fila muestra únicamente fecha, escudo y nombre del rival. |
-| 08 | Como aficionado, quiero consultar los próximos rivales también al simular un cruce. | En la simulación, ambos calendarios parten del momento de la consulta. En escritorio aparecen lado a lado y en móvil uno debajo del otro. |
-| 09 | Como aficionado, quiero entender el calendario aunque falten datos. | Un rival conocido sin fecha aparece al final con «Por confirmar». Un escudo ausente se sustituye por un icono. Tras la última jornada aparece «Sin más partidos de liga programados». |
+| 06 | Como aficionado, quiero consultar los próximos partidos de liga de ambos equipos desde la ficha oficial para saber a qué rivales se enfrentarán después del encuentro que estoy analizando. | Cada equipo tiene su propio calendario hasta el final de la temporada. En escritorio aparece junto al equipo correspondiente y en móvil los calendarios se muestran uno debajo del otro. [Ver criterios](#hu-06-consultar-los-próximos-rivales-en-la-ficha-oficial) |
+| 07 | Como aficionado, quiero ver los próximos partidos de liga para abrir uno sin elegir ambos clubes. | El calendario está ordenado por fecha y hora. Cada encuentro muestra local y visitante y permite abrir su ficha oficial. [Ver criterios](#hu-07-consultar-los-próximos-partidos-de-liga) |
+| 08 | Como aficionado, quiero consultar los próximos rivales de ambos equipos al simular un cruce para conocer sus compromisos durante el resto de la temporada. | Ambos calendarios incluyen los partidos pendientes que empiezan en el momento de la consulta o después. En escritorio aparecen a ambos lados del cruce y en móvil uno debajo del otro. [Ver criterios](#hu-08-consultar-los-próximos-rivales-en-un-cruce-hipotético) |
+| 09 | Como aficionado, quiero consultar el calendario aunque falten fechas o escudos para conocer los próximos compromisos de cada equipo y saber cuándo termina su temporada. | «Próximos partidos» incluye los encuentros desde la consulta y deja al final los que están «Por confirmar». Un icono sustituye los escudos ausentes. Si el calendario queda vacío, veo «Sin más partidos de liga programados». [Ver criterios](#hu-09-entender-el-calendario-cuando-faltan-datos) |
+
+### HU 06. Consultar los próximos rivales en la ficha oficial
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Calendarios de ambos equipos.** **Dado** que he elegido dos equipos con un partido oficial pendiente, **cuando** abro la ficha oficial, **entonces** veo dos calendarios, cada uno encabezado por el nombre del equipo correspondiente.
+- [x] **CA-02 · Distribución en escritorio.** **Dado** que consulto la ficha oficial en escritorio, **cuando** se muestran los calendarios, **entonces** veo el enfrentamiento en el centro, el calendario del local a la izquierda del equipo local y el del visitante a la derecha del equipo visitante.
+- [x] **CA-03 · Partidos posteriores.** **Dado** que estoy analizando un partido oficial, **cuando** consulto el calendario de cada equipo, **entonces** veo únicamente sus partidos de la misma liga y temporada posteriores al encuentro seleccionado, en orden cronológico hasta el final de la temporada.
+- [x] **CA-04 · Información del rival.** **Dado** que un equipo tiene próximos partidos en casa y fuera, **cuando** consulto su calendario, **entonces** cada fila muestra únicamente la fecha del encuentro, el escudo y el nombre del rival.
+- [x] **CA-05 · Distribución en móvil.** **Dado** que consulto la ficha oficial en un dispositivo móvil, **cuando** se muestran los calendarios, **entonces** veo uno debajo del otro y puedo identificar a qué equipo pertenece cada uno por su encabezado.
+
+**Plan de implementación**
+
+- Ampliar la liga de demostración con nuevos clubes y encuentros programados, conservando el cruce hipotético de la HU 05.
+- Consultar para cada equipo los partidos de la misma liga y temporada posteriores al encuentro seleccionado.
+- Ordenar los encuentros cronológicamente e identificar al rival tanto en casa como fuera.
+- Incorporar ambos calendarios a la ficha oficial mediante un componente reutilizable y adaptable a móvil y escritorio.
+- Verificar el filtrado, el orden y la identificación del rival con Vitest y la distribución de ambos calendarios en móvil y escritorio con Playwright.
+
+**Fuera de alcance.** El calendario general de la liga (HU 07), los calendarios de cruces hipotéticos (HU 08), el tratamiento de fechas sin confirmar, escudos ausentes y fin de temporada (HU 09), las estadísticas, los pronósticos y la integración con datos reales (HU 18).
+
+### HU 07. Consultar los próximos partidos de liga
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Acceso al calendario.** **Dado** que estoy en «Comparar equipos», **cuando** pulso «Próximos partidos» en la cabecera, **entonces** accedo a una pantalla propia con el calendario de la liga y temporada habilitadas, sin necesidad de seleccionar equipos.
+- [x] **CA-02 · Listado de partidos.** **Dado** que existen partidos pendientes con fecha confirmada, **cuando** consulto el calendario en móvil o escritorio, **entonces** veo todos los encuentros pendientes de la temporada con fecha asignada, ordenados cronológicamente. Cada fila muestra la fecha, la hora de Santiago, el escudo y el nombre de ambos equipos, distinguiendo al local del visitante.
+- [x] **CA-03 · Apertura de la ficha.** **Dado** que estoy consultando el calendario, **cuando** pulso un encuentro, **entonces** se abre la ficha oficial del partido elegido con los próximos rivales de ambos equipos. Al pulsar «Volver», regreso al calendario.
+
+**Plan de implementación**
+
+- Incorporar una navegación en la cabecera entre «Comparar equipos» y «Próximos partidos», con una pantalla independiente para cada opción.
+- Consultar los partidos pendientes con fecha confirmada de la liga y temporada habilitadas, reutilizando los datos y la ordenación existentes.
+- Presentar los encuentros mediante una lista adaptable a móvil y escritorio, reutilizando los escudos, nombres y formatos de fecha existentes.
+- Abrir cada encuentro mediante su identificador, reutilizar la ficha oficial de la HU 06 y permitir regresar al calendario.
+- Verificar el filtrado, el orden y la apertura del encuentro exacto con Vitest y comprobar la navegación en móvil y escritorio con Playwright.
+
+**Fuera de alcance.** Los calendarios de cruces hipotéticos (HU 08), los encuentros sin fecha confirmada y el tratamiento del fin de temporada (HU 09), los filtros por jornada, las estadísticas, los pronósticos y la integración con datos reales (HU 18).
+
+### HU 08. Consultar los próximos rivales en un cruce hipotético
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Calendarios de ambos equipos.** **Dado** que he elegido dos clubes sin un partido pendiente con la localía seleccionada, **cuando** abro la ficha «Cruce hipotético», **entonces** veo dos calendarios, cada uno encabezado por el nombre del equipo correspondiente. El cruce simulado sigue sin mostrar un bloque de fecha.
+- [x] **CA-02 · Momento de la consulta.** **Dado** que estoy simulando un cruce, **cuando** consulto el calendario de cada equipo, **entonces** veo únicamente sus partidos pendientes de la misma liga y temporada que empiezan en el instante de la consulta o después, en orden cronológico hasta el final de la temporada.
+- [x] **CA-03 · Información del rival.** **Dado** que un equipo tiene próximos partidos en casa y fuera, **cuando** consulto su calendario, **entonces** cada fila muestra únicamente la fecha del encuentro, el escudo y el nombre del rival.
+- [x] **CA-04 · Distribución en escritorio.** **Dado** que consulto la simulación en escritorio, **cuando** se muestran los calendarios, **entonces** veo el cruce en el centro, el calendario del local a la izquierda y el del visitante a la derecha, igual que en la ficha oficial.
+- [x] **CA-05 · Distribución en móvil.** **Dado** que consulto la simulación en móvil, **cuando** se muestran los calendarios, **entonces** veo primero el cruce, debajo el calendario del local y a continuación el del visitante.
+
+**Ejemplo de aceptación.** Si simulo Deportivo Sur como local y Atlético Norte como visitante antes del 15 de enero de 2027, el partido oficial de ese día aparece en ambos calendarios. Sigue pendiente y tiene la localía invertida respecto de la simulación.
+
+| Deportivo Sur | Atlético Norte |
+|---|---|
+| 15-ene · Atlético Norte | 15-ene · Deportivo Sur |
+| 23-ene · Unión Sierra | 22-ene · Puerto Azul |
+| 31-ene · Puerto Azul | 30-ene · Unión Sierra |
+| 06-feb · Unión Sierra | 06-feb · Puerto Azul |
+| 13-feb · Puerto Azul | 13-feb · Unión Sierra |
+
+**Plan de implementación**
+
+- Incluir los calendarios del local y del visitante en la respuesta de la comparación hipotética, con la misma estructura que en la ficha oficial.
+- Registrar una sola vez en el servidor el instante de la consulta e incluir en ambos calendarios los encuentros que empiecen en ese instante o después. En la ficha oficial, conservar solo los posteriores al partido seleccionado.
+- Reutilizar la lógica de la HU 06 para ordenar los partidos e identificar al rival tanto en casa como fuera.
+- Compartir los componentes y la distribución de la ficha oficial, conservando el título «Cruce hipotético», la ausencia de fecha del cruce y la navegación de la HU 05.
+- Actualizar la documentación, fijar el reloj en las pruebas de Vitest para verificar el corte, el orden, los rivales y el contrato HTTP, y comprobar ambas fichas y la navegación con Playwright en móvil y escritorio.
+
+**Fuera de alcance.** El tratamiento de fechas sin confirmar, escudos ausentes y fin de temporada (HU 09), los antecedentes, las estadísticas, los pronósticos y la integración con datos reales (HU 18).
+
+### HU 09. Entender el calendario cuando faltan datos
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Corte por fecha.** **Dado** que hay partidos pendientes con fecha confirmada, **cuando** abro «Próximos partidos», **entonces** veo los que empiezan en el instante de la consulta o después, en orden cronológico hasta el final de la temporada. Los que ya empezaron quedan fuera aunque sigan figurando como pendientes.
+- [x] **CA-02 · Fecha por confirmar.** **Dado** que un próximo encuentro tiene rival conocido y fecha pendiente, **cuando** consulto «Próximos partidos» o los próximos rivales en una ficha oficial o hipotética, **entonces** veo ese encuentro después de los partidos con fecha, con el texto «Por confirmar». Al abrirlo desde «Próximos partidos», veo su ficha oficial con «Por confirmar».
+- [x] **CA-03 · Escudo ausente.** **Dado** que un club carece de escudo, **cuando** lo veo en un calendario o en una ficha, **entonces** aparece un icono de club junto a su nombre.
+- [x] **CA-04 · Fin de temporada.** **Dado** que la liga o un equipo ya no tiene partidos pendientes que mostrar, **cuando** consulto su calendario, **entonces** veo «Sin más partidos de liga programados». En una ficha, cada equipo conserva su propio calendario mientras tenga partidos pendientes, incluso sin fecha.
+
+**Reglas del calendario**
+
+Solo se incluyen partidos pendientes de la liga y temporada habilitadas. Los tres calendarios llegan hasta el final de esa temporada.
+
+| Calendario | Encuentros con fecha confirmada | Encuentros sin fecha confirmada |
+|---|---|---|
+| Próximos partidos | Desde el instante de la consulta, inclusive. | Todos los pendientes. |
+| Ficha oficial | Los que empiezan después del partido seleccionado. | Los de jornadas posteriores a la del partido seleccionado. |
+| Cruce hipotético | Desde el instante de la consulta, inclusive, para ambos equipos. | Todos los pendientes de cada equipo. |
+
+Si el partido oficial seleccionado carece de fecha, se compara su jornada con la de los demás encuentros de cada equipo, tengan fecha o no. Se excluye el propio partido. Si faltan datos para determinar el orden, los encuentros afectados se identifican como «Pendientes de programación». Los partidos sin fecha se ordenan al final por jornada y, en caso de empate, por identificador.
+
+**Ejemplo de aceptación.** Al abrir «Próximos partidos» el 15 de enero de 2027 a las 18:00:00, hora de Santiago, se aplica el siguiente corte.
+
+| Encuentro | Resultado esperado |
+|---|---|
+| 14 de enero, 18:00 | Excluido |
+| 15 de enero, 17:59:59 | Excluido |
+| 15 de enero, 18:00:00 | Incluido |
+| 15 de enero, 18:00:01 | Incluido |
+| 22 de enero, 17:00 | Incluido |
+| Pendiente sin fecha | Incluido al final con «Por confirmar» |
+| Partido finalizado | Excluido |
+| Partido de la temporada siguiente | Excluido |
+
+En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, si el único encuentro posterior es Puerto Azul contra Unión Sierra y aún no tiene fecha, los calendarios se muestran así.
+
+| Unión Sierra | Atlético Norte |
+|---|---|
+| Por confirmar · Puerto Azul | Sin más partidos de liga programados |
+
+**Plan de implementación**
+
+- Asignar jornadas a los nueve partidos de demostración y añadir Puerto Azul contra Unión Sierra en una jornada posterior, sin fecha confirmada.
+- Calcular el calendario general en cada petición. Tomar una sola vez la hora del servidor, comparar instantes absolutos y mostrar las fechas y horas en la zona de Santiago.
+- Admitir fechas nulas en los partidos y próximos rivales, aplicar las reglas de corte y orden de cada calendario y conservar el acceso directo por identificador a los partidos pendientes.
+- Adaptar los calendarios en móvil y escritorio para mostrar las fechas pendientes y el fin de temporada, reutilizar el icono de club existente y actualizar la especificación y la documentación de la aplicación.
+- Fijar el reloj en Vitest para comprobar los cortes, el orden y el contrato HTTP. Verificar con Playwright los cuatro criterios y la navegación en móvil y escritorio. Ejecutar las pruebas de regresión, la comprobación de tipos, el análisis estático y la compilación.
+
+**Fuera de alcance.** La integración con proveedores reales y PostgreSQL, la sincronización automática (HU 18), los filtros manuales por fecha o jornada, las estadísticas y los pronósticos.
 
 ## 3. Entender los antecedentes
 
