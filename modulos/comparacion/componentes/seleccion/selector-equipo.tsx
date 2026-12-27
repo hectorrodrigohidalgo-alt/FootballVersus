@@ -1,6 +1,6 @@
-import { useSelectorEquipo } from "../hooks/use-selector-equipo";
-import type { Club } from "../tipos/club";
-import { IdentidadClub } from "./identidad-club";
+import { useSelectorEquipo } from "../../hooks/use-selector-equipo";
+import type { Club } from "../../tipos/club";
+import { IdentidadClub } from "../compartidos/identidad-club";
 
 type SelectorEquipoProps = {
   rol: "local" | "visitante";

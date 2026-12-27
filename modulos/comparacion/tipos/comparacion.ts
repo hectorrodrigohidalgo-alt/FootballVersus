@@ -10,19 +10,22 @@ export type Seleccion = Edicion & {
   visitante: string;
 };
 
-export type Partido = { id: string; fecha: string | null };
-
-export type PartidoProgramado = {
+export type Partido = {
   id: string;
-  fecha: string;
+  fecha: string | null;
+  jornada?: number | null;
+};
+
+export type PartidoProgramado = Partido & {
   local: Club;
   visitante: Club;
 };
 
 export type ProximoRival = {
   partidoId: string;
-  fecha: string;
+  fecha: string | null;
   rival: Club;
+  ordenPendiente?: true;
 };
 
 export type Comparacion = Seleccion & {
@@ -39,7 +42,5 @@ export interface Calendario {
   partidoPorId(
     edicion: Edicion, id: string,
   ): Promise<PartidoProgramado | undefined>;
-  partidosDeEquipos(
-    seleccion: Seleccion, corte: { desde: number } | { despuesDe: number },
-  ): Promise<PartidoProgramado[]>;
+  partidosDeEquipos(seleccion: Seleccion): Promise<PartidoProgramado[]>;
 }

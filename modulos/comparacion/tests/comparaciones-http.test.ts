@@ -83,6 +83,16 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   });
 });
 
+test("abre el último cruce sin fecha como oficial", async () => {
+  const cruce = { ...seleccion, local: "puerto", visitante: "sierra" };
+  const respuesta = await enviar(JSON.stringify(cruce));
+  expect(respuesta.status).toBe(200);
+  expect(await respuesta.json()).toEqual({
+    ...cruce, tipo: "oficial", partidoId: "demo-puerto-sierra", fecha: null,
+    calendarios: { local: [], visitante: [] },
+  });
+});
+
 test("los calendarios se calculan desde el partido solicitado", async () => {
   const cruce = { ...seleccion, local: "sierra", visitante: "sur" };
   const respuesta = await enviar(JSON.stringify(cruce));
@@ -93,6 +103,12 @@ test("los calendarios se calculan desde el partido solicitado", async () => {
       fecha: "2027-02-13T21:00:00.000Z",
       rival: {
         id: "norte", nombre: "Atlético Norte", escudo: "/atletico-norte.svg",
+      },
+    }, {
+      partidoId: "demo-puerto-sierra",
+      fecha: null,
+      rival: {
+        id: "puerto", nombre: "Puerto Azul", escudo: "/puerto-azul.svg",
       },
     }],
     visitante: [{

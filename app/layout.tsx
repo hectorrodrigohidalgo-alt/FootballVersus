@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Navegacion } from "../modulos/comparacion/componentes/navegacion";
+import { Navegacion } from "./componentes/navegacion";
 import { ligaDemo } from "../modulos/comparacion/mocks/liga-demo";
 import "./globals.css";
 

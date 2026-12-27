@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { Club } from "../tipos/club";
-import type { Comparacion } from "../tipos/comparacion";
-import { CalendarioEquipo } from "./calendario-equipo";
-import { dia, hora } from "./formatos-fecha";
-import { IdentidadClub } from "./identidad-club";
+import type { Club } from "../../tipos/club";
+import type { Comparacion } from "../../tipos/comparacion";
+import { CalendarioEquipo } from "../calendarios/calendario-equipo";
+import { dia, hora } from "../compartidos/formatos-fecha";
+import { IdentidadClub } from "../compartidos/identidad-club";
 
 type FichaComparacionProps = {
   liga: string;

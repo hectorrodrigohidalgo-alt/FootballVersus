@@ -11,6 +11,7 @@ const seleccion = {
 const pendiente = {
   ...seleccion,
   id: "a",
+  jornada: 1,
   fecha: "2027-01-10T16:00:00Z",
   estado: "pendiente" as const,
 };
@@ -82,12 +83,31 @@ test("un partido sin fecha sigue siendo oficial", async () => {
   });
 });
 
+test("sin jornada de referencia señala el orden desconocido", async () => {
+  const calendario = crearCalendarioDemo([
+    { ...pendiente, fecha: null, jornada: null },
+    { ...pendiente, id: "b", fecha: null, visitante: "puerto" },
+  ]);
+  const ficha = await resolverComparacion(seleccion, calendario);
+  expect(ficha).toEqual({
+    ...seleccion, tipo: "oficial", partidoId: "a", fecha: null,
+    calendarios: {
+      local: [{
+        partidoId: "b", fecha: null, rival: puerto, ordenPendiente: true,
+      }],
+      visitante: [],
+    },
+  });
+});
+
 test("ambos calendarios incluyen el instante de la simulación", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2027-01-10T13:00:00-03:00"));
   const siguiente = "2027-01-10T16:00:00.001Z";
   const ultima = "2027-05-30T19:00:00Z";
   const calendario = crearCalendarioDemo([
+    { ...pendiente, id: "sin-fecha", local: "sur", visitante: "norte",
+      fecha: null },
     { ...pendiente, id: "b", visitante: "sierra", fecha: ultima },
     { ...pendiente, id: "c", local: "puerto", fecha: ultima },
     { ...pendiente, id: "d", local: "sur", visitante: "norte" },
@@ -109,11 +129,13 @@ test("ambos calendarios incluyen el instante de la simulación", async () => {
         { partidoId: "d", fecha: pendiente.fecha, rival: sur },
         { partidoId: "e", fecha: siguiente, rival: puerto },
         { partidoId: "b", fecha: ultima, rival: sierra },
+        { partidoId: "sin-fecha", fecha: null, rival: sur },
       ],
       visitante: [
         { partidoId: "d", fecha: pendiente.fecha, rival: norte },
         { partidoId: "f", fecha: siguiente, rival: sierra },
         { partidoId: "c", fecha: ultima, rival: puerto },
+        { partidoId: "sin-fecha", fecha: null, rival: norte },
       ],
     },
   });

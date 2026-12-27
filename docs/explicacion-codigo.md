@@ -122,7 +122,7 @@ local guarda el objeto completo del club. Al elegir el visitante guarda ambos.
 
 ## Selección
 
-### 7. [formulario-equipos.tsx](../modulos/comparacion/componentes/formulario-equipos.tsx) — ¿Cómo se conecta la pantalla con las acciones?
+### 7. [formulario-equipos.tsx](../modulos/comparacion/componentes/seleccion/formulario-equipos.tsx) — ¿Cómo se conecta la pantalla con las acciones?
 
 Busca `"use client"` al comienzo. Este componente tiene código que se ejecuta
 en el navegador para responder a los clics. Dentro de `FormularioEquipos`,
@@ -195,7 +195,7 @@ elegiste ambos clubes. La última condición exige identificadores distintos.
 El formulario usa `disabled={!puedeComparar}` para desactivar el botón cuando
 falla alguna de esas condiciones.
 
-### 9. [selector-equipo.tsx](../modulos/comparacion/componentes/selector-equipo.tsx) — ¿Cómo se muestra cada equipo?
+### 9. [selector-equipo.tsx](../modulos/comparacion/componentes/seleccion/selector-equipo.tsx) — ¿Cómo se muestra cada equipo?
 
 El formulario usa `SelectorEquipo` dos veces. El valor de `rol` distingue al
 local del visitante. El primero recibe todos los clubes y el segundo recibe
@@ -266,7 +266,7 @@ visitante, `seleccionarVisitante` ejecuta `setEquipos({ local, visitante: club }
 Así, `useFormularioEquipos` conserva a Norte, guarda a Sur y habilita
 «Comparar». Mientras tanto, `useSelectorEquipo` cierra la lista de visitantes.
 
-### 11. [identidad-club.tsx](../modulos/comparacion/componentes/identidad-club.tsx) — ¿Qué imagen aparece junto al nombre?
+### 11. [identidad-club.tsx](../modulos/comparacion/componentes/compartidos/identidad-club.tsx) — ¿Qué imagen aparece junto al nombre?
 
 ```tsx
 src={club.escudo ?? "/club.svg"}
@@ -502,14 +502,14 @@ que abriste.** Por eso el viaje de Norte a Puerto Azul aparece en esa lista.
 
 ## Resultado
 
-### 18. [ficha-comparacion.tsx](../modulos/comparacion/componentes/ficha-comparacion.tsx) — ¿Cómo aparece la ficha?
+### 18. [ficha-comparacion.tsx](../modulos/comparacion/componentes/ficha/ficha-comparacion.tsx) — ¿Cómo aparece la ficha?
 
 De vuelta en el navegador, `comparar()` lee la respuesta con
 `await respuesta.json()`. Si la petición tuvo éxito y el tipo es `"oficial"`
 o `"hipotetico"`, el hook llama a `setEstado(datos)`. React vuelve a ejecutar
 `FormularioEquipos`. Con ambos clubes elegidos y la respuesta guardada, el
 componente muestra `FichaComparacion`. Fíjate en `comparacion={estado}` en
-[formulario-equipos.tsx](../modulos/comparacion/componentes/formulario-equipos.tsx).
+[formulario-equipos.tsx](../modulos/comparacion/componentes/seleccion/formulario-equipos.tsx).
 La respuesta que el hook guardó como `estado` llega a la ficha con el nombre
 `comparacion`.
 
@@ -561,7 +561,7 @@ function volver() {
 Solo cambia `estado`. Como nadie llamó a `setEquipos`, React todavía recuerda
 los dos clubes. Al recargar la página, el formulario se crea de nuevo con `{}`.
 
-### 19. [calendario-equipo.tsx](../modulos/comparacion/componentes/calendario-equipo.tsx) — ¿Cómo se muestra cada rival?
+### 19. [calendario-equipo.tsx](../modulos/comparacion/componentes/calendarios/calendario-equipo.tsx) — ¿Cómo se muestra cada rival?
 
 Busca la definición de las dos *props* y la línea donde se reciben.
 

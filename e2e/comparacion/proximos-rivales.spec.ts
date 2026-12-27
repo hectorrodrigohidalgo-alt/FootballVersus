@@ -25,7 +25,11 @@ async function verificarCalendario(
   for (const [indice, [fecha, rival]] of partidos.entries()) {
     const fila = filas.nth(indice);
     await verificarClub(fila, rival);
-    await expect(fila.locator("time")).toHaveText(fecha);
+    if (fecha === "Por confirmar") {
+      await expect(fila.locator("time")).toHaveCount(0);
+    } else {
+      await expect(fila.locator("time")).toHaveText(fecha);
+    }
     await expect(fila).toHaveText(fecha + rival.nombre);
   }
 }
@@ -43,10 +47,10 @@ test("consultar los próximos rivales en la ficha oficial", async ({
   await verificarDistribucion(page, calendarios, isMobile);
 });
 
-test("simular Sur–Norte antes del partido oficial del 15 de enero", async ({
-  page, isMobile,
-}) => {
-  const consulta = Date.parse("2027-01-14T18:00:00Z");
+async function simularCruce(
+  page: Page, local: Club, visitante: Club, instante: string,
+) {
+  const consulta = Date.parse(instante);
   await page.route("**/api/comparaciones", async (route, request) => {
     const json = await resolverComparacion(
       request.postDataJSON(), calendarioDemo, consulta,
@@ -54,18 +58,42 @@ test("simular Sur–Norte antes del partido oficial del 15 de enero", async ({
     await route.fulfill({ json });
   });
   await page.goto("/");
-  await elegirEquipos(page, sur.nombre, norte.nombre);
+  await elegirEquipos(page, local.nombre, visitante.nombre);
   await page.getByRole("button", { name: "Comparar" }).click();
   await expect(page.getByRole("heading", { name: "Cruce hipotético" }))
     .toBeVisible();
   await expect(page.locator(".enfrentamiento time")).toHaveCount(0);
   const calendarios = page.getByRole("region", { name: /Próximos rivales/ });
   await expect(calendarios).toHaveCount(2);
+  return calendarios;
+}
+
+test("simular Sur–Norte antes del partido oficial del 15 de enero", async ({
+  page, isMobile,
+}) => {
+  const calendarios = await simularCruce(
+    page, sur, norte, "2027-01-14T18:00:00Z",
+  );
   await verificarCalendario(calendarios.nth(0), sur, [
     ["15-ene", norte], ...rivalesSur,
   ]);
   await verificarCalendario(calendarios.nth(1), norte, [
     ["15-ene", sur], ...rivalesNorte,
+  ]);
+  await verificarDistribucion(page, calendarios, isMobile);
+});
+
+test("la simulación conserva al final el partido sin fecha", async ({
+  page, isMobile,
+}) => {
+  const calendarios = await simularCruce(
+    page, sierra, puerto, "2027-02-13T21:00:00Z",
+  );
+  await verificarCalendario(calendarios.nth(0), sierra, [
+    ["13-feb", norte], ["Por confirmar", puerto],
+  ]);
+  await verificarCalendario(calendarios.nth(1), puerto, [
+    ["13-feb", sur], ["Por confirmar", sierra],
   ]);
   await verificarDistribucion(page, calendarios, isMobile);
 });

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   FichaComparacion,
-} from "../../../modulos/comparacion/componentes/ficha-comparacion";
+} from "../../../modulos/comparacion/componentes/ficha/ficha-comparacion";
 import {
   calendarioDemo, edicionDemo, ligaDemo,
 } from "../../../modulos/comparacion/mocks/liga-demo";

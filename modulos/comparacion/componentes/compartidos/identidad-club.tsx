@@ -1,4 +1,4 @@
-import type { Club } from "../tipos/club";
+import type { Club } from "../../tipos/club";
 
 type IdentidadClubProps = { club: Club; tamano?: number };
 

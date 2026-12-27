@@ -1,8 +1,8 @@
 "use client";
 
-import { useFormularioEquipos } from "../hooks/use-formulario-equipos";
-import type { Liga } from "../tipos/liga";
-import { FichaComparacion } from "./ficha-comparacion";
+import { useFormularioEquipos } from "../../hooks/use-formulario-equipos";
+import type { Liga } from "../../tipos/liga";
+import { FichaComparacion } from "../ficha/ficha-comparacion";
 import { SelectorEquipo } from "./selector-equipo";
 
 type FormularioEquiposProps = {

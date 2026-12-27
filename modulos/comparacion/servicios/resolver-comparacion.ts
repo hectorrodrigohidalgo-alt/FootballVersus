@@ -2,22 +2,32 @@ import type {
   Calendario, Comparacion, Edicion, Partido, PartidoProgramado, ProximoRival,
   Seleccion,
 } from "../tipos/comparacion";
+import { desdeConsulta, esPosterior } from "./calendario";
 import { validarComparacion } from "./validar-comparacion";
 
-function proximosRivales(partidos: PartidoProgramado[], club: string) {
+function proximosRivales(
+  partidos: PartidoProgramado[], club: string, referencia?: Partido,
+) {
   const rivales: ProximoRival[] = [];
-  for (const { id, fecha, local, visitante } of partidos) {
+  for (const partido of partidos) {
+    const { id, fecha, local, visitante } = partido;
     if (local.id !== club && visitante.id !== club) continue;
+    const posterior = referencia ? esPosterior(partido, referencia) : true;
+    if (posterior === false) continue;
     const rival = local.id === club ? visitante : local;
-    rivales.push({ partidoId: id, fecha, rival });
+    const fila: ProximoRival = { partidoId: id, fecha, rival };
+    if (posterior === undefined) fila.ordenPendiente = true;
+    rivales.push(fila);
   }
   return rivales;
 }
 
-function crearCalendarios(seleccion: Seleccion, partidos: PartidoProgramado[]) {
+function crearCalendarios(
+  seleccion: Seleccion, partidos: PartidoProgramado[], referencia?: Partido,
+) {
   return {
-    local: proximosRivales(partidos, seleccion.local),
-    visitante: proximosRivales(partidos, seleccion.visitante),
+    local: proximosRivales(partidos, seleccion.local, referencia),
+    visitante: proximosRivales(partidos, seleccion.visitante, referencia),
   };
 }
 
@@ -32,13 +42,12 @@ export async function resolverComparacion(
   const partido = await calendario.proximoPendiente(resultado);
   if (partido) return crearFichaOficial(resultado, partido, calendario);
 
-  const partidos = await calendario.partidosDeEquipos(resultado, {
-    desde: consulta,
-  });
+  const partidos = await calendario.partidosDeEquipos(resultado);
+  const proximos = partidos.filter((p) => desdeConsulta(p, consulta));
   return {
     ...resultado,
     tipo: "hipotetico",
-    calendarios: crearCalendarios(resultado, partidos),
+    calendarios: crearCalendarios(resultado, proximos),
   };
 }
 
@@ -57,16 +66,12 @@ export async function consultarPartido(
 async function crearFichaOficial(
   seleccion: Seleccion, partido: Partido, calendario: Calendario,
 ): Promise<Comparacion> {
-  const posteriores = partido.fecha === null
-    ? []
-    : await calendario.partidosDeEquipos(seleccion, {
-        despuesDe: Date.parse(partido.fecha),
-      });
+  const partidos = await calendario.partidosDeEquipos(seleccion);
   return {
     ...seleccion,
     tipo: "oficial",
     partidoId: partido.id,
     fecha: partido.fecha,
-    calendarios: crearCalendarios(seleccion, posteriores),
+    calendarios: crearCalendarios(seleccion, partidos, partido),
   };
 }
