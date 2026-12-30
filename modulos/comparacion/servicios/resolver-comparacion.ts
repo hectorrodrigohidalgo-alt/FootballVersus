@@ -3,6 +3,7 @@ import type {
   Seleccion,
 } from "../tipos/comparacion";
 import { desdeConsulta, esPosterior } from "./calendario";
+import { calcularFormaReciente } from "./forma-reciente";
 import { validarComparacion } from "./validar-comparacion";
 
 function proximosRivales(
@@ -40,38 +41,42 @@ export async function resolverComparacion(
   if ("error" in resultado) return resultado;
 
   const partido = await calendario.proximoPendiente(resultado);
-  if (partido) return crearFichaOficial(resultado, partido, calendario);
-
-  const partidos = await calendario.partidosDeEquipos(resultado);
-  const proximos = partidos.filter((p) => desdeConsulta(p, consulta));
-  return {
-    ...resultado,
-    tipo: "hipotetico",
-    calendarios: crearCalendarios(resultado, proximos),
-  };
+  return crearFicha(resultado, calendario, consulta, partido);
 }
 
 export async function consultarPartido(
-  edicion: Edicion, id: string, calendario: Calendario,
+  edicion: Edicion, id: string, calendario: Calendario, consulta = Date.now(),
 ) {
   const partido = await calendario.partidoPorId(edicion, id);
   if (!partido) return;
 
   const { local, visitante } = partido;
   const seleccion = { ...edicion, local: local.id, visitante: visitante.id };
-  const comparacion = await crearFichaOficial(seleccion, partido, calendario);
+  const comparacion = await crearFicha(
+    seleccion, calendario, consulta, partido,
+  );
   return { local, visitante, comparacion };
 }
 
-async function crearFichaOficial(
-  seleccion: Seleccion, partido: Partido, calendario: Calendario,
+async function crearFicha(
+  seleccion: Seleccion, calendario: Calendario, consulta: number,
+  partido?: Partido,
 ): Promise<Comparacion> {
-  const partidos = await calendario.partidosDeEquipos(seleccion);
-  return {
+  const [programados, resultados] = await Promise.all([
+    calendario.partidosDeEquipos(seleccion),
+    calendario.resultadosDeEquipos(seleccion),
+  ]);
+  const proximos = partido
+    ? programados : programados.filter((p) => desdeConsulta(p, consulta));
+  const ficha = {
     ...seleccion,
-    tipo: "oficial",
-    partidoId: partido.id,
-    fecha: partido.fecha,
-    calendarios: crearCalendarios(seleccion, partidos, partido),
+    calendarios: crearCalendarios(seleccion, proximos, partido),
+    formaReciente: calcularFormaReciente(
+      resultados, seleccion, consulta, partido?.fecha,
+    ),
+  };
+  if (!partido) return { ...ficha, tipo: "hipotetico" };
+  return {
+    ...ficha, tipo: "oficial", partidoId: partido.id, fecha: partido.fecha,
   };
 }

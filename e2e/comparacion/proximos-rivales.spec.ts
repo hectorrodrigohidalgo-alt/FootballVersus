@@ -3,7 +3,9 @@ import { calendarioDemo } from "../../modulos/comparacion/mocks/liga-demo";
 import {
   resolverComparacion,
 } from "../../modulos/comparacion/servicios/resolver-comparacion";
-import { clubes, elegirEquipos, verificarClub } from "./helpers/clubes";
+import {
+  clubes, elegirEquipos, verificarClub, verificarForma,
+} from "./helpers/clubes";
 
 const [norte, sur, puerto, sierra] = clubes;
 type Club = (typeof clubes)[number];
@@ -97,6 +99,20 @@ test("la simulación conserva al final el partido sin fecha", async ({
   ]);
   await verificarDistribucion(page, calendarios, isMobile);
 });
+
+test("un equipo sin resultados conserva su calendario y la forma del rival",
+  async ({ page }) => {
+    const calendarios = await simularCruce(
+      page, sierra, puerto, "2026-10-10T18:00:00Z",
+    );
+    const ficha = page.getByRole("main");
+    await verificarForma(ficha, "Local", []);
+    await verificarForma(ficha, "Visitante", ["D"]);
+    for (const calendario of await calendarios.all()) {
+      await expect(calendario.getByRole("listitem").first()).toBeVisible();
+    }
+  },
+);
 
 async function verificarDistribucion(
   page: Page, calendarios: Locator, isMobile: boolean,

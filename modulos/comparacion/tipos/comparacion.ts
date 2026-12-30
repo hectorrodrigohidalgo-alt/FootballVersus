@@ -28,8 +28,25 @@ export type ProximoRival = {
   ordenPendiente?: true;
 };
 
+export type MarcadorReglamentario = {
+  local: number;
+  visitante: number;
+  conocidoEn: string;
+};
+
+export type ResultadoLiga = {
+  id: string;
+  fecha: string;
+  local: string;
+  visitante: string;
+  marcadorReglamentario: MarcadorReglamentario;
+};
+
+export type ResultadoClub = "V" | "E" | "D";
+
 export type Comparacion = Seleccion & {
   calendarios: { local: ProximoRival[]; visitante: ProximoRival[] };
+  formaReciente: { local: ResultadoClub[]; visitante: ResultadoClub[] };
 } & (
   | { tipo: "oficial"; partidoId: string; fecha: string | null }
   | { tipo: "hipotetico" }
@@ -43,4 +60,5 @@ export interface Calendario {
     edicion: Edicion, id: string,
   ): Promise<PartidoProgramado | undefined>;
   partidosDeEquipos(seleccion: Seleccion): Promise<PartidoProgramado[]>;
+  resultadosDeEquipos(seleccion: Seleccion): Promise<ResultadoLiga[]>;
 }

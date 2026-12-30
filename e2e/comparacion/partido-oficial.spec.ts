@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test";
 import {
-  clubes, elegirEquipos, verificarClub, verificarEquiposFicha,
+  clubes, elegirEquipos, verificarClub, verificarEquiposFicha, verificarForma,
 } from "./helpers/clubes";
 
 const ruta = "**/api/comparaciones";
@@ -20,6 +20,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
     liga: "demo", temporada: "2026/27", local: norte.id, visitante: sur.id,
     tipo: "oficial", partidoId: "demo-norte-sur",
     fecha: "2027-01-15T21:00:00.000Z",
+    formaReciente: { local: expect.any(Array), visitante: expect.any(Array) },
     calendarios: { local: expect.any(Array), visitante: expect.any(Array) },
   });
   await expect(titulo).toBeVisible();
@@ -30,6 +31,12 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await expect(ficha.getByText("Liga de demostración")).toBeVisible();
   await expect(ficha.getByText("Temporada 2026/27")).toBeVisible();
   await verificarEquiposFicha(ficha, norte, sur);
+  const formaNorte = ["V", "D", "D", "E", "V"];
+  const formaSur = ["V", "V", "V", "D", "E"];
+  await verificarForma(ficha, "Local", formaNorte);
+  await verificarForma(ficha, "Visitante", formaSur);
+  await expect(ficha.getByText("V Victoria · E Empate · D Derrota"))
+    .toBeVisible();
   await expect(ficha.getByText("15 de enero de 2027")).toBeVisible();
   await expect(ficha.getByText("18:00")).toBeVisible();
   await expect(ficha.getByText("Hora de Santiago")).toBeVisible();
@@ -46,6 +53,8 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await expect(ficha.getByRole("heading", { name: "Cruce hipotético" }))
     .toBeVisible();
   await verificarEquiposFicha(ficha, sur, norte);
+  await verificarForma(ficha, "Local", formaSur);
+  await verificarForma(ficha, "Visitante", formaNorte);
   await expect(ficha.locator(".enfrentamiento time")).toHaveCount(0);
   await expect(titulo).toBeHidden();
 });
@@ -55,6 +64,7 @@ test("sin fecha se conserva la ficha oficial", async ({ page }) => {
     json: {
       ...request.postDataJSON(),
       tipo: "oficial", partidoId: "demo-norte-sur", fecha: null,
+      formaReciente: { local: [], visitante: [] },
       calendarios: { local: [], visitante: [] },
     },
   }));

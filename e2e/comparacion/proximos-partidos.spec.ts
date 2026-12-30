@@ -1,5 +1,7 @@
 import { expect, test } from "playwright/test";
-import { clubes, verificarClub, verificarEquiposFicha } from "./helpers/clubes";
+import {
+  clubes, verificarClub, verificarEquiposFicha, verificarForma,
+} from "./helpers/clubes";
 
 const [norte, sur, puerto, sierra] = clubes;
 const encuentros = [
@@ -72,6 +74,8 @@ test("ver el calendario sin elegir clubes y abrir un partido", async ({
   await expect(principal.getByRole("heading", { name: "Partido oficial" }))
     .toBeVisible();
   await verificarEquiposFicha(principal, puerto, sierra);
+  await verificarForma(principal, "Local", ["D", "E", "D", "E"]);
+  await verificarForma(principal, "Visitante", ["D", "V"]);
   await expect(principal.getByText("Por confirmar")).toBeVisible();
   await expect(principal.locator("time")).toHaveCount(0);
   const calendarios = principal.getByRole("region");

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import {
   FichaComparacion,
 } from "../../../modulos/comparacion/componentes/ficha/ficha-comparacion";
@@ -14,6 +15,7 @@ export const metadata = { title: "Partido oficial | FootballVersus" };
 export default async function PartidoOficial({ params }: {
   params: Promise<{ partidoId: string }>;
 }) {
+  await connection();
   const { partidoId } = await params;
   const ficha = await consultarPartido(edicionDemo, partidoId, calendarioDemo);
   if (!ficha) notFound();

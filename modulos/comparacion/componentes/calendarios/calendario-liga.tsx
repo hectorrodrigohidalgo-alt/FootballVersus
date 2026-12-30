@@ -75,6 +75,7 @@ function ListaPartidos({ partidos }: { partidos: PartidoProgramado[] }) {
         {partidos.map(({ id, fecha, local, visitante }) => (
           <li key={id} className="last:rounded-b-3xl hover:bg-blue-50">
             <Link
+              prefetch={false}
               href={`/proximos-partidos/${encodeURIComponent(id)}`}
               className="fila-partido grid items-center py-4 text-sm
                 font-semibold focus-visible:outline-2

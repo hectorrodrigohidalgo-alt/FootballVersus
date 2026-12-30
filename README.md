@@ -7,6 +7,12 @@ del 15 de enero y los cuatro encuentros posteriores de cada club contra
 Puerto Azul y Unión Sierra. En escritorio los calendarios flanquean el
 enfrentamiento. En móvil aparecen uno debajo del otro.
 
+En ambas fichas, «Forma reciente» muestra bajo cada club hasta cinco
+resultados de liga de esta temporada, del más antiguo al más reciente.
+La letra indica victoria (V), empate (E) o derrota (D) según el marcador
+reglamentario y la perspectiva del club. En la demo, los tres últimos
+resultados de Atlético Norte son D · E · V.
+
 La fecha y la hora se muestran en la zona de Santiago. Si el partido
 seleccionado o el de un rival carece de fecha, la ficha oficial usa las
 jornadas para determinar qué encuentros son posteriores. Si falta una
@@ -40,7 +46,11 @@ cuando se agotan los encuentros de la liga.
 ```
 
 Una selección válida devuelve los cuatro identificadores con estado 200
-y los campos `tipo` y `calendarios`. Las listas `local` y `visitante` de
+y los campos `tipo`, `formaReciente` y `calendarios`. En `formaReciente`,
+`local` y `visitante` son listas de letras que pueden estar vacías. Un
+resultado entra desde el instante en que se conoce. Para una ficha oficial
+con fecha, también debe haberse conocido antes del saque inicial.
+Las listas `local` y `visitante` de
 `calendarios` contienen los partidos pendientes de la misma liga y temporada.
 Cada entrada incluye `partidoId`, `fecha` (ISO 8601 o `null`) y `rival` con
 su identificador, nombre y escudo si lo tiene.
@@ -74,6 +84,6 @@ Para verificar los tipos y compilar, ejecuta `npm.cmd run typecheck` y
 Para probar el cambio de local, las reglas de selección y el contrato
 HTTP, ejecuta `npx.cmd vitest run modulos`.
 
-Para comprobar las HU 01 a 09 en escritorio y móvil, instala Chromium con
+Para comprobar las HU 01 a 10 en escritorio y móvil, instala Chromium con
 `npx.cmd playwright install chromium` y ejecuta `npm.cmd run test:e2e`.
 Playwright inicia su propio servidor de desarrollo en el puerto 3100.

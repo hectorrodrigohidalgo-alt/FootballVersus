@@ -7,6 +7,8 @@ const seleccion = {
   local: "norte",
   visitante: "sur",
 };
+const norte = ["V", "D", "D", "E", "V"];
+const sur = ["V", "V", "V", "D", "E"];
 
 function enviar(body: string) {
   return POST(new Request("http://localhost/api/comparaciones", {
@@ -25,6 +27,7 @@ test.each([
     cruce: seleccion,
     tipo: "oficial",
     datos: {
+      formaReciente: { local: norte, visitante: sur },
       partidoId: "demo-norte-sur",
       fecha: "2027-01-15T21:00:00.000Z",
     },
@@ -32,14 +35,17 @@ test.each([
   {
     cruce: { ...seleccion, local: "sur", visitante: "norte" },
     tipo: "hipotetico",
-    datos: {},
+    datos: { formaReciente: { local: sur, visitante: norte } },
   },
 ])("200 resuelve el cruce $tipo según el calendario", async ({
   cruce, tipo, datos,
 }) => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-28T12:00:00Z"));
   const respuesta = await enviar(JSON.stringify({
     ...cruce, tipo: "oficial", partidoId: "1", fecha: null, error: true,
     calendarios: { local: ["intruso"] },
+    formaReciente: { local: ["D"] },
   }));
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({
@@ -60,6 +66,7 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({
     ...cruce,
+    formaReciente: { local: sur, visitante: norte },
     calendarios: {
       local: [{
         partidoId: "demo-sur-puerto", fecha,
@@ -80,15 +87,19 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   const posterior = await enviar(cuerpo);
   expect(await posterior.json()).toEqual({
     ...cruce, calendarios: { local: [], visitante: [] },
+    formaReciente: { local: sur, visitante: norte },
   });
 });
 
 test("abre el último cruce sin fecha como oficial", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-28T12:00:00Z"));
   const cruce = { ...seleccion, local: "puerto", visitante: "sierra" };
   const respuesta = await enviar(JSON.stringify(cruce));
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({
     ...cruce, tipo: "oficial", partidoId: "demo-puerto-sierra", fecha: null,
+    formaReciente: { local: ["D", "E", "D", "E"], visitante: ["D", "V"] },
     calendarios: { local: [], visitante: [] },
   });
 });

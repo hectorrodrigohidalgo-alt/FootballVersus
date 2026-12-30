@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Club } from "../../tipos/club";
-import type { Comparacion } from "../../tipos/comparacion";
+import type { Comparacion, ResultadoClub } from "../../tipos/comparacion";
 import { CalendarioEquipo } from "../calendarios/calendario-equipo";
 import { dia, hora } from "../compartidos/formatos-fecha";
 import { IdentidadClub } from "../compartidos/identidad-club";
+import { FormaReciente } from "./forma-reciente";
 
 type FichaComparacionProps = {
   liga: string;
@@ -28,11 +29,14 @@ function Volver() {
   );
 }
 
-function Equipo({ club, rol }: { club: Club; rol: "Local" | "Visitante" }) {
+function Equipo({ club, rol, resultados }: {
+  club: Club; rol: "Local" | "Visitante"; resultados: ResultadoClub[];
+}) {
   return (
     <div role="group" aria-label={rol} className="equipo-ficha">
       <IdentidadClub club={club} tamano={72} />
       <span className="text-sm font-medium text-slate-600">{rol}</span>
+      <FormaReciente resultados={resultados} />
     </div>
   );
 }
@@ -83,10 +87,17 @@ export function FichaComparacion({
             </p>
           </div>
           <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
-            <Equipo club={local} rol="Local" />
+            <Equipo club={local} rol="Local"
+              resultados={comparacion.formaReciente.local}
+            />
             <span className="mt-6 font-bold italic text-blue-600">VS</span>
-            <Equipo club={visitante} rol="Visitante" />
+            <Equipo club={visitante} rol="Visitante"
+              resultados={comparacion.formaReciente.visitante}
+            />
           </div>
+          <p className="text-xs text-slate-600">
+            <b>V</b> Victoria · <b>E</b> Empate · <b>D</b> Derrota
+          </p>
           {esOficial && <FechaPartido fecha={comparacion.fecha} />}
         </div>
         <CalendarioEquipo

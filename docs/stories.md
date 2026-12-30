@@ -248,7 +248,7 @@ En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, s
 
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
-| 10 | Como aficionado, quiero ver la forma reciente de cada club para saber cómo llega. | Veo la secuencia de victorias, empates y derrotas de sus últimos cinco partidos oficiales de liga finalizados y disponibles al corte, usando el marcador en tiempo reglamentario. |
+| 10 | Como aficionado, quiero ver la forma reciente de cada club para saber cómo llega. | Veo la secuencia de victorias, empates y derrotas de sus últimos cinco partidos oficiales de liga finalizados y disponibles al corte, usando el marcador en tiempo reglamentario. [Ver criterios](#hu-10-ver-la-forma-reciente-de-cada-club) |
 | 11 | Como aficionado, quiero distinguir el rendimiento en casa y fuera para valorar la localía. | La ficha toma los últimos cinco en casa del local y los últimos cinco fuera del visitante. Una salida reciente del local puede cambiar su forma general sin cambiar su muestra en casa. |
 | 12 | Como aficionado, quiero saber cuándo se usan partidos de la temporada anterior. | Cada muestra se completa por separado y muestra el aporte de cada temporada y división, incluida la de origen de un ascendido. Con cuatro partidos en casa se usa uno anterior. Al terminar el quinto en casa, la siguiente ficha retira ese aviso. |
 | 13 | Como aficionado, quiero saber por qué falta un pronóstico cuando hay poco historial. | La ficha identifica la muestra incompleta, muestra su conteo y los marcadores disponibles e indica «Pronóstico pendiente por historial insuficiente». Ambos calendarios siguen visibles. |
@@ -256,6 +256,26 @@ En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, s
 | 15 | Como aficionado, quiero comparar los puntos y goles por partido de ambos clubes. | Puedo reproducir los puntos por partido y los promedios de goles a favor y en contra a partir de los marcadores visibles. |
 | 16 | Como aficionado, quiero ver con qué frecuencia hubo más de 2,5 goles y marcaron ambos equipos. | Cada indicador muestra el conteo y el total. Un 2–0 no suma en ninguno y un 2–1 suma en ambos. |
 | 17 | Como aficionado, quiero ampliar los gráficos de cinco a diez partidos para explorar una muestra mayor. | Al cambiar la vista se actualizan gráficos, listado y procedencia. El pronóstico oficial conserva su muestra original de cinco. |
+
+### HU 10. Ver la forma reciente de cada club
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Últimos cinco por club.** **Dado** que cada club tiene más de cinco partidos oficiales de liga finalizados esta temporada y con marcador conocido al corte, **cuando** abro la ficha oficial o hipotética, **entonces** veo bajo el nombre de cada club sus cinco resultados más recientes, contando tanto los partidos en casa como las salidas. La secuencia va del más antiguo al más nuevo y el último se identifica como «Más reciente».
+- [x] **CA-02 · Resultado desde la perspectiva del club.** **Dado** que Atlético Norte perdió 2–0 fuera, empató 1–1 en casa y ganó 0–1 fuera, en ese orden y en tiempo reglamentario, **cuando** consulto su forma, **entonces** leo **D · E · V** para esos tres partidos. La leyenda identifica victoria (V), empate (E) y derrota (D) sin depender del color.
+- [x] **CA-03 · Corte de la ficha oficial.** **Dado** un partido con inicio confirmado, **cuando** abro su ficha desde el selector o desde «Próximos partidos», **entonces** solo entran resultados conocidos al abrirla, incluidos los recibidos en ese instante, siempre que se hayan conocido estrictamente antes del saque inicial. Si la fecha figura «Por confirmar», se usa el instante de apertura como corte.
+- [x] **CA-04 · Corte del cruce hipotético.** **Dado** que un encuentro de liga terminó ayer y su marcador se conoció hoy, **cuando** abro un cruce hipotético, **entonces** ese resultado puede entrar entre los cinco desde el instante en que se conoció. Su posición en la secuencia corresponde a la fecha en que se jugó. Un aplazado cuenta una vez disputado, finalizado y con marcador conocido.
+- [x] **CA-05 · Historial breve.** **Dado** que un club tiene entre uno y cuatro resultados disponibles, **cuando** abro la ficha, **entonces** veo esa cantidad de resultados. Si tiene cero, leo «Sin resultados de liga disponibles» bajo su nombre. En ambos casos siguen visibles la forma del otro club y los dos calendarios.
+
+**Plan de implementación**
+
+- Añadir a la liga de demostración encuentros finalizados con localía, fecha real de juego, marcador reglamentario e instante en que se conoció el resultado.
+- Aplicar el corte de la ficha, seleccionar los cinco partidos de liga más recientes disponibles por club y obtener la victoria, el empate o la derrota desde su perspectiva.
+- Incluir ambas secuencias en la respuesta de comparación y reutilizar el cálculo al abrir la ficha oficial desde «Próximos partidos».
+- Mostrar «Forma reciente» junto al nombre de cada equipo, con la leyenda y el sentido de lectura visibles en móvil y escritorio.
+- Fijar el reloj en Vitest para verificar los límites del corte, la recepción tardía, las muestras breves y la exclusión del sexto partido, las copas y los amistosos. Comprobar el contrato HTTP y recorrer con Playwright ambas fichas y el acceso desde el calendario.
+
+**Fuera de alcance.** Las muestras separadas por localía (HU 11), la incorporación de partidos de la temporada anterior (HU 12), el aviso de pronóstico pendiente (HU 13), el detalle de partidos utilizados (HU 14), las estadísticas agregadas, los pronósticos y la integración con datos reales.
 
 ## 4. Conectar datos reales y mantenerlos al día
 
