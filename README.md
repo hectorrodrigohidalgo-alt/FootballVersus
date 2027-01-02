@@ -11,7 +11,10 @@ En ambas fichas, «Forma reciente» muestra bajo cada club hasta cinco
 resultados de liga de esta temporada, del más antiguo al más reciente.
 La letra indica victoria (V), empate (E) o derrota (D) según el marcador
 reglamentario y la perspectiva del club. En la demo, los tres últimos
-resultados de Atlético Norte son D · E · V.
+resultados de Atlético Norte son D · E · V. La fila «En casa» muestra
+los últimos cinco partidos disponibles del local en su campo y «Fuera»
+los del visitante a domicilio. En la ficha Atlético Norte–Deportivo Sur
+esas secuencias son D · D · E y V · V · D, respectivamente.
 
 La fecha y la hora se muestran en la zona de Santiago. Si el partido
 seleccionado o el de un rival carece de fecha, la ficha oficial usa las
@@ -46,8 +49,10 @@ cuando se agotan los encuentros de la liga.
 ```
 
 Una selección válida devuelve los cuatro identificadores con estado 200
-y los campos `tipo`, `formaReciente` y `calendarios`. En `formaReciente`,
-`local` y `visitante` son listas de letras que pueden estar vacías. Un
+y los campos `tipo`, `formaReciente`, `formaPorLocalia` y `calendarios`.
+En ambas formas, `local` y `visitante` son listas de letras que pueden
+estar vacías. En `formaPorLocalia` solo cuentan los partidos en los que
+el club jugó con la localía elegida para esta ficha. Un
 resultado entra desde el instante en que se conoce. Para una ficha oficial
 con fecha, también debe haberse conocido antes del saque inicial.
 Las listas `local` y `visitante` de
@@ -84,6 +89,6 @@ Para verificar los tipos y compilar, ejecuta `npm.cmd run typecheck` y
 Para probar el cambio de local, las reglas de selección y el contrato
 HTTP, ejecuta `npx.cmd vitest run modulos`.
 
-Para comprobar las HU 01 a 10 en escritorio y móvil, instala Chromium con
+Para comprobar las HU 01 a 11 en escritorio y móvil, instala Chromium con
 `npx.cmd playwright install chromium` y ejecuta `npm.cmd run test:e2e`.
 Playwright inicia su propio servidor de desarrollo en el puerto 3100.

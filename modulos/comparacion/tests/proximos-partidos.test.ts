@@ -140,6 +140,7 @@ test("abre el segundo cruce con la misma localía y usa su corte", async () => {
       ...edicionDemo, local: norte.id, visitante: sur.id, tipo: "oficial",
       partidoId: segundo.id, fecha: segundo.fecha,
       formaReciente: { local: [], visitante: [] },
+      formaPorLocalia: { local: [], visitante: [] },
       calendarios: {
         local: [{ partidoId: "despues", fecha, rival: sierra }],
         visitante: [{ partidoId: "otro", fecha, rival: puerto }],

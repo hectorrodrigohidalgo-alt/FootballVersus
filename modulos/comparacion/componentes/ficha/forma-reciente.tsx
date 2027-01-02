@@ -6,17 +6,19 @@ const estilos = {
   D: "bg-rose-100 text-rose-900",
 };
 
-export function FormaReciente({ resultados }: { resultados: ResultadoClub[] }) {
+export function FormaReciente({ titulo, resultados }: {
+  titulo: string; resultados: ResultadoClub[];
+}) {
   return (
-    <div className="mt-1 text-xs">
-      <p className="mb-1.5 font-semibold">Forma reciente</p>
+    <div role="group" aria-label={titulo} className="mt-1 text-xs">
+      <p className="mb-1.5 font-semibold">{titulo}</p>
       {resultados.length === 0 ? (
         <p className="font-normal text-slate-600">
           Sin resultados de liga disponibles
         </p>
       ) : (
         <div className="mx-auto w-fit">
-          <ol aria-label="Forma reciente" className="flex justify-end gap-0.5">
+          <ol aria-label={titulo} className="flex justify-end gap-0.5">
             {resultados.map((resultado, indice) => (
               <li
                 key={indice}

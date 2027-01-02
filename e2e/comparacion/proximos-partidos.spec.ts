@@ -76,6 +76,8 @@ test("ver el calendario sin elegir clubes y abrir un partido", async ({
   await verificarEquiposFicha(principal, puerto, sierra);
   await verificarForma(principal, "Local", ["D", "E", "D", "E"]);
   await verificarForma(principal, "Visitante", ["D", "V"]);
+  await verificarForma(principal, "Local", ["D", "D"], "En casa");
+  await verificarForma(principal, "Visitante", ["D"], "Fuera");
   await expect(principal.getByText("Por confirmar")).toBeVisible();
   await expect(principal.locator("time")).toHaveCount(0);
   const calendarios = principal.getByRole("region");

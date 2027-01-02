@@ -249,7 +249,7 @@ En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, s
 | ID | Historia de usuario | Cómo comprobar que está lista |
 |---|---|---|
 | 10 | Como aficionado, quiero ver la forma reciente de cada club para saber cómo llega. | Veo la secuencia de victorias, empates y derrotas de sus últimos cinco partidos oficiales de liga finalizados y disponibles al corte, usando el marcador en tiempo reglamentario. [Ver criterios](#hu-10-ver-la-forma-reciente-de-cada-club) |
-| 11 | Como aficionado, quiero distinguir el rendimiento en casa y fuera para valorar la localía. | La ficha toma los últimos cinco en casa del local y los últimos cinco fuera del visitante. Una salida reciente del local puede cambiar su forma general sin cambiar su muestra en casa. |
+| 11 | Como aficionado, quiero distinguir el rendimiento en casa y fuera para valorar la localía. | La ficha toma los últimos cinco en casa del local y los últimos cinco fuera del visitante. Una salida reciente del local puede cambiar su forma general sin cambiar su muestra en casa. [Ver criterios](#hu-11-distinguir-el-rendimiento-en-casa-y-fuera) |
 | 12 | Como aficionado, quiero saber cuándo se usan partidos de la temporada anterior. | Cada muestra se completa por separado y muestra el aporte de cada temporada y división, incluida la de origen de un ascendido. Con cuatro partidos en casa se usa uno anterior. Al terminar el quinto en casa, la siguiente ficha retira ese aviso. |
 | 13 | Como aficionado, quiero saber por qué falta un pronóstico cuando hay poco historial. | La ficha identifica la muestra incompleta, muestra su conteo y los marcadores disponibles e indica «Pronóstico pendiente por historial insuficiente». Ambos calendarios siguen visibles. |
 | 14 | Como aficionado, quiero revisar los partidos utilizados para comprobar los antecedentes. | «Ver partidos utilizados» muestra fecha, temporada, división, rival, localía y marcador de cada encuentro de la muestra elegida. |
@@ -276,6 +276,21 @@ En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, s
 - Fijar el reloj en Vitest para verificar los límites del corte, la recepción tardía, las muestras breves y la exclusión del sexto partido, las copas y los amistosos. Comprobar el contrato HTTP y recorrer con Playwright ambas fichas y el acceso desde el calendario.
 
 **Fuera de alcance.** Las muestras separadas por localía (HU 11), la incorporación de partidos de la temporada anterior (HU 12), el aviso de pronóstico pendiente (HU 13), el detalle de partidos utilizados (HU 14), las estadísticas agregadas, los pronósticos y la integración con datos reales.
+
+### HU 11. Distinguir el rendimiento en casa y fuera
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Muestra por localía.** **Dado** que ambos clubes tienen partidos oficiales de liga finalizados esta temporada con marcador conocido al corte, **cuando** abro una ficha oficial o hipotética, **entonces** veo bajo «En casa» hasta los cinco resultados más recientes del local jugando en casa y bajo «Fuera» hasta los cinco más recientes del visitante jugando fuera. Cada secuencia muestra V, E o D desde la perspectiva del club, del partido más antiguo al más reciente.
+- [x] **CA-02 · Independencia de las muestras.** **Dado** que Atlético Norte acaba de perder fuera y se conoce su marcador, **cuando** vuelvo a consultar un cruce hipotético con Atlético Norte como local, **entonces** su forma general termina en D y su secuencia «En casa» conserva los mismos resultados que antes de la derrota.
+
+**Plan de implementación**
+
+- Reutilizar los resultados disponibles al corte de la ficha. Filtrar los encuentros de cada club por la localía elegida antes de tomar los últimos cinco.
+- Incorporar las dos secuencias a la respuesta de comparación y mostrarlas junto a la forma general de cada club con las etiquetas «En casa» y «Fuera», reutilizando la presentación V/E/D.
+- Verificar con Vitest la selección de las muestras con partidos en casa y fuera intercalados, incluida una salida reciente del local. Comprobar con Playwright que la ficha oficial y la hipotética muestran la secuencia correspondiente a cada club.
+
+**Fuera de alcance.** Completar las muestras con partidos de la temporada anterior corresponde a la HU 12. El aviso de historial insuficiente y el detalle de los partidos utilizados corresponden a las HU 13 y 14.
 
 ## 4. Conectar datos reales y mantenerlos al día
 

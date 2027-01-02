@@ -9,6 +9,8 @@ const seleccion = {
 };
 const norte = ["V", "D", "D", "E", "V"];
 const sur = ["V", "V", "V", "D", "E"];
+const surEnCasa = ["V", "V", "E"];
+const norteFuera = ["V", "D", "V"];
 
 function enviar(body: string) {
   return POST(new Request("http://localhost/api/comparaciones", {
@@ -28,6 +30,7 @@ test.each([
     tipo: "oficial",
     datos: {
       formaReciente: { local: norte, visitante: sur },
+      formaPorLocalia: { local: ["D", "D", "E"], visitante: ["V", "V", "D"] },
       partidoId: "demo-norte-sur",
       fecha: "2027-01-15T21:00:00.000Z",
     },
@@ -35,7 +38,10 @@ test.each([
   {
     cruce: { ...seleccion, local: "sur", visitante: "norte" },
     tipo: "hipotetico",
-    datos: { formaReciente: { local: sur, visitante: norte } },
+    datos: {
+      formaReciente: { local: sur, visitante: norte },
+      formaPorLocalia: { local: surEnCasa, visitante: norteFuera },
+    },
   },
 ])("200 resuelve el cruce $tipo según el calendario", async ({
   cruce, tipo, datos,
@@ -46,6 +52,7 @@ test.each([
     ...cruce, tipo: "oficial", partidoId: "1", fecha: null, error: true,
     calendarios: { local: ["intruso"] },
     formaReciente: { local: ["D"] },
+    formaPorLocalia: { local: ["V"] },
   }));
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({
@@ -67,6 +74,7 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   expect(await respuesta.json()).toEqual({
     ...cruce,
     formaReciente: { local: sur, visitante: norte },
+    formaPorLocalia: { local: surEnCasa, visitante: norteFuera },
     calendarios: {
       local: [{
         partidoId: "demo-sur-puerto", fecha,
@@ -88,6 +96,7 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   expect(await posterior.json()).toEqual({
     ...cruce, calendarios: { local: [], visitante: [] },
     formaReciente: { local: sur, visitante: norte },
+    formaPorLocalia: { local: surEnCasa, visitante: norteFuera },
   });
 });
 
@@ -100,6 +109,7 @@ test("abre el último cruce sin fecha como oficial", async () => {
   expect(await respuesta.json()).toEqual({
     ...cruce, tipo: "oficial", partidoId: "demo-puerto-sierra", fecha: null,
     formaReciente: { local: ["D", "E", "D", "E"], visitante: ["D", "V"] },
+    formaPorLocalia: { local: ["D", "D"], visitante: ["D"] },
     calendarios: { local: [], visitante: [] },
   });
 });

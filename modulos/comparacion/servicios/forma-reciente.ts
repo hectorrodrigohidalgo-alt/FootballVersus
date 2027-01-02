@@ -22,15 +22,23 @@ export function calcularFormaReciente(
       conocido <= consulta && conocido < inicio;
   }).sort(ordenarPartidos);
 
-  function ultimosCinco(club: string) {
+  function ultimosCinco(club: string, rol?: "local" | "visitante") {
     return disponibles
-      .filter((partido) => partido.local === club || partido.visitante === club)
+      .filter((partido) => rol
+        ? partido[rol] === club
+        : partido.local === club || partido.visitante === club)
       .slice(-5)
       .map((partido) => resultadoDelClub(partido, club));
   }
 
   return {
-    local: ultimosCinco(seleccion.local),
-    visitante: ultimosCinco(seleccion.visitante),
+    formaReciente: {
+      local: ultimosCinco(seleccion.local),
+      visitante: ultimosCinco(seleccion.visitante),
+    },
+    formaPorLocalia: {
+      local: ultimosCinco(seleccion.local, "local"),
+      visitante: ultimosCinco(seleccion.visitante, "visitante"),
+    },
   };
 }

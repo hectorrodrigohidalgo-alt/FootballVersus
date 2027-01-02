@@ -44,9 +44,12 @@ export type ResultadoLiga = {
 
 export type ResultadoClub = "V" | "E" | "D";
 
+type FormaEquipos = { local: ResultadoClub[]; visitante: ResultadoClub[] };
+
 export type Comparacion = Seleccion & {
   calendarios: { local: ProximoRival[]; visitante: ProximoRival[] };
-  formaReciente: { local: ResultadoClub[]; visitante: ResultadoClub[] };
+  formaReciente: FormaEquipos;
+  formaPorLocalia: FormaEquipos;
 } & (
   | { tipo: "oficial"; partidoId: string; fecha: string | null }
   | { tipo: "hipotetico" }

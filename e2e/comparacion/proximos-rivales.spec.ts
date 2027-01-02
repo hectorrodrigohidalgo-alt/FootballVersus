@@ -108,6 +108,8 @@ test("un equipo sin resultados conserva su calendario y la forma del rival",
     const ficha = page.getByRole("main");
     await verificarForma(ficha, "Local", []);
     await verificarForma(ficha, "Visitante", ["D"]);
+    await verificarForma(ficha, "Local", [], "En casa");
+    await verificarForma(ficha, "Visitante", [], "Fuera");
     for (const calendario of await calendarios.all()) {
       await expect(calendario.getByRole("listitem").first()).toBeVisible();
     }

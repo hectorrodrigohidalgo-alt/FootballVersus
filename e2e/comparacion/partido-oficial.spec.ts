@@ -21,6 +21,7 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
     tipo: "oficial", partidoId: "demo-norte-sur",
     fecha: "2027-01-15T21:00:00.000Z",
     formaReciente: { local: expect.any(Array), visitante: expect.any(Array) },
+    formaPorLocalia: { local: ["D", "D", "E"], visitante: ["V", "V", "D"] },
     calendarios: { local: expect.any(Array), visitante: expect.any(Array) },
   });
   await expect(titulo).toBeVisible();
@@ -35,6 +36,8 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   const formaSur = ["V", "V", "V", "D", "E"];
   await verificarForma(ficha, "Local", formaNorte);
   await verificarForma(ficha, "Visitante", formaSur);
+  await verificarForma(ficha, "Local", ["D", "D", "E"], "En casa");
+  await verificarForma(ficha, "Visitante", ["V", "V", "D"], "Fuera");
   await expect(ficha.getByText("V Victoria · E Empate · D Derrota"))
     .toBeVisible();
   await expect(ficha.getByText("15 de enero de 2027")).toBeVisible();
@@ -55,6 +58,8 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await verificarEquiposFicha(ficha, sur, norte);
   await verificarForma(ficha, "Local", formaSur);
   await verificarForma(ficha, "Visitante", formaNorte);
+  await verificarForma(ficha, "Local", ["V", "V", "E"], "En casa");
+  await verificarForma(ficha, "Visitante", ["V", "D", "V"], "Fuera");
   await expect(ficha.locator(".enfrentamiento time")).toHaveCount(0);
   await expect(titulo).toBeHidden();
 });
@@ -65,6 +70,7 @@ test("sin fecha se conserva la ficha oficial", async ({ page }) => {
       ...request.postDataJSON(),
       tipo: "oficial", partidoId: "demo-norte-sur", fecha: null,
       formaReciente: { local: [], visitante: [] },
+      formaPorLocalia: { local: [], visitante: [] },
       calendarios: { local: [], visitante: [] },
     },
   }));

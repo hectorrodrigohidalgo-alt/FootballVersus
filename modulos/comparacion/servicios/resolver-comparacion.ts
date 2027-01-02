@@ -71,9 +71,7 @@ async function crearFicha(
   const ficha = {
     ...seleccion,
     calendarios: crearCalendarios(seleccion, proximos, partido),
-    formaReciente: calcularFormaReciente(
-      resultados, seleccion, consulta, partido?.fecha,
-    ),
+    ...calcularFormaReciente(resultados, seleccion, consulta, partido?.fecha),
   };
   if (!partido) return { ...ficha, tipo: "hipotetico" };
   return {

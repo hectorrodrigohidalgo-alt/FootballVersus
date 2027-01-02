@@ -46,6 +46,7 @@ test.each([
   const desdeLiga = await consultarPartido(edicionDemo, oficial.id, calendario);
   expect(desdeSelector).toMatchObject({
     tipo: "oficial", formaReciente: { local, visitante: [] },
+    formaPorLocalia: { local, visitante: [] },
   });
   expect(desdeLiga?.comparacion).toEqual(desdeSelector);
 });
@@ -65,11 +66,57 @@ test.each(["hipotetico", "oficial"])(
     vi.setSystemTime(new Date("2027-01-08T11:59:59.999Z"));
     expect(await resolverComparacion(seleccion, calendario)).toMatchObject({
       tipo, formaReciente: { local: ["E"], visitante: ["E"] },
+      formaPorLocalia: { local: [], visitante: [] },
     });
     vi.setSystemTime(new Date(jugado.marcadorReglamentario.conocidoEn));
     expect(await resolverComparacion(seleccion, calendario)).toMatchObject({
       tipo, formaReciente: { local: ["V", "E"], visitante: ["E"] },
+      formaPorLocalia: { local: ["V"], visitante: [] },
     });
+  },
+);
+
+test("una derrota fuera actualiza la forma general y conserva las localías",
+  async () => {
+    function partido(
+      dia: string, local: string, visitante: string,
+      golesLocal: number, golesVisitante: number,
+    ) {
+      return {
+        ...jugado, id: dia, fecha: `${dia}T16:00:00Z`, local, visitante,
+        marcadorReglamentario: {
+          local: golesLocal, visitante: golesVisitante,
+          conocidoEn: `${dia}T18:00:00Z`,
+        },
+      };
+    }
+
+    const derrotaFuera = partido("2027-01-08", "sur", "norte", 2, 0);
+    const calendario = crearCalendarioDemo([
+      derrotaFuera,
+      partido("2027-01-01", "norte", "sur", 0, 1),
+      partido("2027-01-02", "norte", "sur", 2, 0),
+      partido("2027-01-03", "norte", "sur", 0, 0),
+      partido("2027-01-04", "norte", "sur", 1, 0),
+      partido("2027-01-05", "sur", "norte", 0, 1),
+      partido("2027-01-06", "norte", "sur", 0, 2),
+      partido("2027-01-07", "norte", "sur", 1, 1),
+    ]);
+    const formaPorLocalia = {
+      local: ["V", "E", "V", "D", "E"],
+      visitante: ["D", "E", "D", "V", "E"],
+    };
+    const corte = Date.parse(derrotaFuera.marcadorReglamentario.conocidoEn);
+    expect(await resolverComparacion(seleccion, calendario, corte - 1))
+      .toMatchObject({
+        tipo: "hipotetico", formaPorLocalia,
+        formaReciente: { local: ["E", "V", "V", "D", "E"] },
+      });
+    expect(await resolverComparacion(seleccion, calendario, corte))
+      .toMatchObject({
+        tipo: "hipotetico", formaPorLocalia,
+        formaReciente: { local: ["V", "V", "D", "E", "D"] },
+      });
   },
 );
 

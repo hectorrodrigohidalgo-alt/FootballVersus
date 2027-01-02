@@ -11,21 +11,22 @@ type ClubEsperado = (typeof clubes)[number];
 
 export async function verificarForma(
   ficha: Locator, rol: "Local" | "Visitante", resultados: string[],
+  titulo = "Forma reciente",
 ) {
   const equipo = ficha.getByRole("group", { name: rol, exact: true });
-  await expect(equipo.getByText("Forma reciente", { exact: true }))
-    .toBeVisible();
+  const muestra = equipo.getByRole("group", { name: titulo, exact: true });
+  await expect(muestra.getByText(titulo, { exact: true })).toBeVisible();
   if (resultados.length === 0) {
-    await expect(equipo.getByText("Sin resultados de liga disponibles"))
+    await expect(muestra.getByText("Sin resultados de liga disponibles"))
       .toBeVisible();
-    await expect(equipo.getByRole("list")).toHaveCount(0);
+    await expect(muestra.getByRole("list")).toHaveCount(0);
     return;
   }
-  const lista = equipo.getByRole("list", { name: "Forma reciente" });
+  const lista = muestra.getByRole("list", { name: titulo, exact: true });
   const filas = lista.getByRole("listitem");
   await expect(filas).toHaveText(resultados);
   await expect(filas.last()).toHaveAttribute("aria-current", "true");
-  await expect(equipo.getByText("Más reciente")).toBeVisible();
+  await expect(muestra.getByText("Más reciente")).toBeVisible();
 }
 
 export async function verificarEquiposFicha(

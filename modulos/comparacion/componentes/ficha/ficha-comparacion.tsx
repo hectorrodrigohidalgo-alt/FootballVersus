@@ -29,14 +29,18 @@ function Volver() {
   );
 }
 
-function Equipo({ club, rol, resultados }: {
+function Equipo({ club, rol, resultados, porLocalia }: {
   club: Club; rol: "Local" | "Visitante"; resultados: ResultadoClub[];
+  porLocalia: ResultadoClub[];
 }) {
   return (
     <div role="group" aria-label={rol} className="equipo-ficha">
       <IdentidadClub club={club} tamano={72} />
       <span className="text-sm font-medium text-slate-600">{rol}</span>
-      <FormaReciente resultados={resultados} />
+      <FormaReciente titulo="Forma reciente" resultados={resultados} />
+      <FormaReciente
+        titulo={rol === "Local" ? "En casa" : "Fuera"} resultados={porLocalia}
+      />
     </div>
   );
 }
@@ -89,10 +93,12 @@ export function FichaComparacion({
           <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
             <Equipo club={local} rol="Local"
               resultados={comparacion.formaReciente.local}
+              porLocalia={comparacion.formaPorLocalia.local}
             />
             <span className="mt-6 font-bold italic text-blue-600">VS</span>
             <Equipo club={visitante} rol="Visitante"
               resultados={comparacion.formaReciente.visitante}
+              porLocalia={comparacion.formaPorLocalia.visitante}
             />
           </div>
           <p className="text-xs text-slate-600">

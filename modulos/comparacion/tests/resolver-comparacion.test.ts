@@ -31,6 +31,7 @@ test("elige la fecha más próxima y desempata por identificador", async () => {
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: pendiente.fecha,
     formaReciente: { local: [], visitante: [] },
+    formaPorLocalia: { local: [], visitante: [] },
     calendarios: {
       local: [
         { partidoId: "c", fecha: "2027-01-10T15:00:00-03:00", rival: sur },
@@ -74,6 +75,7 @@ test("ordena los rivales en casa y fuera solo después del cruce", async () => {
       ],
     },
     formaReciente: { local: [], visitante: [] },
+    formaPorLocalia: { local: [], visitante: [] },
   });
 });
 
@@ -83,6 +85,7 @@ test("un partido sin fecha sigue siendo oficial", async () => {
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: null,
     calendarios: { local: [], visitante: [] },
     formaReciente: { local: [], visitante: [] },
+    formaPorLocalia: { local: [], visitante: [] },
   });
 });
 
@@ -95,6 +98,7 @@ test("sin jornada de referencia señala el orden desconocido", async () => {
   expect(ficha).toEqual({
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: null,
     formaReciente: { local: [], visitante: [] },
+    formaPorLocalia: { local: [], visitante: [] },
     calendarios: {
       local: [{
         partidoId: "b", fecha: null, rival: puerto, ordenPendiente: true,
@@ -129,6 +133,7 @@ test("ambos calendarios incluyen el instante de la simulación", async () => {
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "hipotetico",
     formaReciente: { local: [], visitante: [] },
+    formaPorLocalia: { local: [], visitante: [] },
     calendarios: {
       local: [
         { partidoId: "d", fecha: pendiente.fecha, rival: sur },
