@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Club } from "../../tipos/club";
-import type { Comparacion, ResultadoClub } from "../../tipos/comparacion";
+import type { Comparacion } from "../../tipos/comparacion";
 import { CalendarioEquipo } from "../calendarios/calendario-equipo";
 import { dia, hora } from "../compartidos/formatos-fecha";
 import { IdentidadClub } from "../compartidos/identidad-club";
@@ -29,17 +29,24 @@ function Volver() {
   );
 }
 
-function Equipo({ club, rol, resultados, porLocalia }: {
-  club: Club; rol: "Local" | "Visitante"; resultados: ResultadoClub[];
-  porLocalia: ResultadoClub[];
+function Equipo({ club, rol, comparacion }: {
+  club: Club; rol: "local" | "visitante"; comparacion: Comparacion;
 }) {
+  const { temporada, formaReciente, formaPorLocalia, procedencia } =
+    comparacion;
+  const etiqueta = rol === "local" ? "Local" : "Visitante";
   return (
-    <div role="group" aria-label={rol} className="equipo-ficha">
+    <div role="group" aria-label={etiqueta} className="equipo-ficha">
       <IdentidadClub club={club} tamano={72} />
-      <span className="text-sm font-medium text-slate-600">{rol}</span>
-      <FormaReciente titulo="Forma reciente" resultados={resultados} />
+      <span className="text-sm font-medium text-slate-600">{etiqueta}</span>
       <FormaReciente
-        titulo={rol === "Local" ? "En casa" : "Fuera"} resultados={porLocalia}
+        titulo="Forma reciente" resultados={formaReciente[rol]}
+        procedencia={procedencia.formaReciente[rol]} temporada={temporada}
+      />
+      <FormaReciente
+        titulo={rol === "local" ? "En casa" : "Fuera"}
+        resultados={formaPorLocalia[rol]}
+        procedencia={procedencia.formaPorLocalia[rol]} temporada={temporada}
       />
     </div>
   );
@@ -68,6 +75,10 @@ export function FichaComparacion({
   liga, comparacion, local, visitante, onVolver,
 }: FichaComparacionProps) {
   const esOficial = comparacion.tipo === "oficial";
+  const hayDivisionOrigen = Object.values(comparacion.procedencia)
+    .some(({ local, visitante }) =>
+      [...local, ...visitante].some((p) => p.esDivisionOrigen)
+    );
   return (
     <>
       <div className="portada cabecera-ficha rounded-t-3xl text-white">
@@ -91,19 +102,22 @@ export function FichaComparacion({
             </p>
           </div>
           <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
-            <Equipo club={local} rol="Local"
-              resultados={comparacion.formaReciente.local}
-              porLocalia={comparacion.formaPorLocalia.local}
-            />
+            <Equipo club={local} rol="local" comparacion={comparacion} />
             <span className="mt-6 font-bold italic text-blue-600">VS</span>
-            <Equipo club={visitante} rol="Visitante"
-              resultados={comparacion.formaReciente.visitante}
-              porLocalia={comparacion.formaPorLocalia.visitante}
+            <Equipo
+              club={visitante} rol="visitante" comparacion={comparacion}
             />
           </div>
-          <p className="text-xs text-slate-600">
-            <b>V</b> Victoria · <b>E</b> Empate · <b>D</b> Derrota
-          </p>
+          <div className="space-y-1 text-xs text-slate-600">
+            <p><b>V</b> Victoria · <b>E</b> Empate · <b>D</b> Derrota</p>
+            {hayDivisionOrigen && (
+              <p>
+                <span aria-hidden="true" className="mr-1 inline-block size-3
+                  rounded border-2 border-violet-700 align-middle" />
+                Borde violeta · Partido en la división de origen
+              </p>
+            )}
+          </div>
           {esOficial && <FechaPartido fecha={comparacion.fecha} />}
         </div>
         <CalendarioEquipo

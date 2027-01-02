@@ -16,6 +16,8 @@ const pendiente = {
   estado: "pendiente" as const,
 };
 const [norte, sur, puerto, sierra] = ligaDemo.clubes;
+const vacia = { local: [], visitante: [] };
+const procedencia = { formaReciente: vacia, formaPorLocalia: vacia };
 
 afterEach(() => {
   vi.useRealTimers();
@@ -30,6 +32,7 @@ test("elige la fecha más próxima y desempata por identificador", async () => {
   ]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: pendiente.fecha,
+    procedencia,
     formaReciente: { local: [], visitante: [] },
     formaPorLocalia: { local: [], visitante: [] },
     calendarios: {
@@ -64,6 +67,7 @@ test("ordena los rivales en casa y fuera solo después del cruce", async () => {
   ]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
     ...seleccion, tipo: "oficial", partidoId: "a", fecha: pendiente.fecha,
+    procedencia,
     calendarios: {
       local: [
         { partidoId: "d", fecha: siguiente, rival: puerto },
@@ -82,7 +86,7 @@ test("ordena los rivales en casa y fuera solo después del cruce", async () => {
 test("un partido sin fecha sigue siendo oficial", async () => {
   const calendario = crearCalendarioDemo([{ ...pendiente, fecha: null }]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
-    ...seleccion, tipo: "oficial", partidoId: "a", fecha: null,
+    ...seleccion, tipo: "oficial", partidoId: "a", fecha: null, procedencia,
     calendarios: { local: [], visitante: [] },
     formaReciente: { local: [], visitante: [] },
     formaPorLocalia: { local: [], visitante: [] },
@@ -96,7 +100,7 @@ test("sin jornada de referencia señala el orden desconocido", async () => {
   ]);
   const ficha = await resolverComparacion(seleccion, calendario);
   expect(ficha).toEqual({
-    ...seleccion, tipo: "oficial", partidoId: "a", fecha: null,
+    ...seleccion, tipo: "oficial", partidoId: "a", fecha: null, procedencia,
     formaReciente: { local: [], visitante: [] },
     formaPorLocalia: { local: [], visitante: [] },
     calendarios: {
@@ -131,7 +135,7 @@ test("ambos calendarios incluyen el instante de la simulación", async () => {
     { ...pendiente, id: "ajeno", local: "puerto", visitante: "sierra" },
   ]);
   expect(await resolverComparacion(seleccion, calendario)).toEqual({
-    ...seleccion, tipo: "hipotetico",
+    ...seleccion, tipo: "hipotetico", procedencia,
     formaReciente: { local: [], visitante: [] },
     formaPorLocalia: { local: [], visitante: [] },
     calendarios: {

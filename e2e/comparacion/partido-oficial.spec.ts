@@ -21,7 +21,15 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
     tipo: "oficial", partidoId: "demo-norte-sur",
     fecha: "2027-01-15T21:00:00.000Z",
     formaReciente: { local: expect.any(Array), visitante: expect.any(Array) },
-    formaPorLocalia: { local: ["D", "D", "E"], visitante: ["V", "V", "D"] },
+    formaPorLocalia: {
+      local: ["V", "D", "D", "E"], visitante: ["E", "V", "V", "V", "D"],
+    },
+    procedencia: {
+      formaReciente: { local: expect.any(Array), visitante: expect.any(Array) },
+      formaPorLocalia: {
+        local: expect.any(Array), visitante: expect.any(Array),
+      },
+    },
     calendarios: { local: expect.any(Array), visitante: expect.any(Array) },
   });
   await expect(titulo).toBeVisible();
@@ -36,8 +44,18 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   const formaSur = ["V", "V", "V", "D", "E"];
   await verificarForma(ficha, "Local", formaNorte);
   await verificarForma(ficha, "Visitante", formaSur);
-  await verificarForma(ficha, "Local", ["D", "D", "E"], "En casa");
-  await verificarForma(ficha, "Visitante", ["V", "V", "D"], "Fuera");
+  await verificarForma(ficha, "Local", ["V", "D", "D", "E"], "En casa");
+  await verificarForma(ficha, "Visitante", ["E", "V", "V", "V", "D"], "Fuera");
+  const enCasa = ficha.getByRole("group", { name: "En casa", exact: true });
+  await expect(enCasa.getByText(
+    "3 de 2026/27 en Primera División y 1 de 2025/26 en Primera División",
+  )).toBeVisible();
+  await expect(enCasa.getByRole("listitem").first()).toHaveAccessibleName(
+    "Victoria, Primera División, temporada 2025/26",
+  );
+  for (const casilla of await enCasa.getByRole("listitem").all()) {
+    await expect(casilla).toHaveCSS("border-top-width", "0px");
+  }
   await expect(ficha.getByText("V Victoria · E Empate · D Derrota"))
     .toBeVisible();
   await expect(ficha.getByText("15 de enero de 2027")).toBeVisible();
@@ -56,10 +74,14 @@ test("abrir la ficha oficial y volver a la selección", async ({ page }) => {
   await expect(ficha.getByRole("heading", { name: "Cruce hipotético" }))
     .toBeVisible();
   await verificarEquiposFicha(ficha, sur, norte);
-  await verificarForma(ficha, "Local", formaSur);
+  const quinto = Date.now() >= Date.parse("2027-01-23T18:00:00Z");
+  await verificarForma(ficha, "Local", quinto ? ["V", "V", "D", "E", "D"]
+    : formaSur);
   await verificarForma(ficha, "Visitante", formaNorte);
-  await verificarForma(ficha, "Local", ["V", "V", "E"], "En casa");
-  await verificarForma(ficha, "Visitante", ["V", "D", "V"], "Fuera");
+  const casaSur = quinto
+    ? ["V", "V", "V", "E", "D"] : ["V", "V", "V", "V", "E"];
+  await verificarForma(ficha, "Local", casaSur, "En casa");
+  await verificarForma(ficha, "Visitante", ["D", "V", "D", "V"], "Fuera");
   await expect(ficha.locator(".enfrentamiento time")).toHaveCount(0);
   await expect(titulo).toBeHidden();
 });
@@ -71,6 +93,10 @@ test("sin fecha se conserva la ficha oficial", async ({ page }) => {
       tipo: "oficial", partidoId: "demo-norte-sur", fecha: null,
       formaReciente: { local: [], visitante: [] },
       formaPorLocalia: { local: [], visitante: [] },
+      procedencia: {
+        formaReciente: { local: [], visitante: [] },
+        formaPorLocalia: { local: [], visitante: [] },
+      },
       calendarios: { local: [], visitante: [] },
     },
   }));

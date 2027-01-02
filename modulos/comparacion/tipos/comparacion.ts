@@ -34,8 +34,9 @@ export type MarcadorReglamentario = {
   conocidoEn: string;
 };
 
-export type ResultadoLiga = {
+export type ResultadoLiga = Edicion & {
   id: string;
+  division: string;
   fecha: string;
   local: string;
   visitante: string;
@@ -44,12 +45,22 @@ export type ResultadoLiga = {
 
 export type ResultadoClub = "V" | "E" | "D";
 
-type FormaEquipos = { local: ResultadoClub[]; visitante: ResultadoClub[] };
+export type PorEquipo<T> = { local: T; visitante: T };
+
+export type ProcedenciaPartido = {
+  temporada: string;
+  division: string;
+  esDivisionOrigen: boolean;
+};
 
 export type Comparacion = Seleccion & {
   calendarios: { local: ProximoRival[]; visitante: ProximoRival[] };
-  formaReciente: FormaEquipos;
-  formaPorLocalia: FormaEquipos;
+  formaReciente: PorEquipo<ResultadoClub[]>;
+  formaPorLocalia: PorEquipo<ResultadoClub[]>;
+  procedencia: {
+    formaReciente: PorEquipo<ProcedenciaPartido[]>;
+    formaPorLocalia: PorEquipo<ProcedenciaPartido[]>;
+  };
 } & (
   | { tipo: "oficial"; partidoId: string; fecha: string | null }
   | { tipo: "hipotetico" }
@@ -63,5 +74,7 @@ export interface Calendario {
     edicion: Edicion, id: string,
   ): Promise<PartidoProgramado | undefined>;
   partidosDeEquipos(seleccion: Seleccion): Promise<PartidoProgramado[]>;
-  resultadosDeEquipos(seleccion: Seleccion): Promise<ResultadoLiga[]>;
+  resultadosDeEquipos(
+    seleccion: Seleccion,
+  ): Promise<PorEquipo<ResultadoLiga[]>>;
 }

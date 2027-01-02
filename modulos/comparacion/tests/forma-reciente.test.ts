@@ -1,5 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { crearCalendarioDemo, edicionDemo } from "../mocks/liga-demo";
+import {
+  calendarioDemo, crearCalendarioDemo, edicionDemo,
+} from "../mocks/liga-demo";
 import {
   consultarPartido, resolverComparacion,
 } from "../servicios/resolver-comparacion";
@@ -18,6 +20,39 @@ const jugado = {
 };
 
 afterEach(() => vi.useRealTimers());
+
+test("el debut fuera solo desplaza partidos de las muestras que lo admiten",
+  async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-03T18:00:00Z"));
+    const primera = {
+      temporada: "2026/27", division: "Primera División",
+      esDivisionOrigen: false,
+    };
+    const segunda = {
+      temporada: "2025/26", division: "Segunda División",
+      esDivisionOrigen: true,
+    };
+    const general = [segunda, segunda, segunda, segunda, primera];
+    const enCasa = { ...seleccion, local: "sur", visitante: "norte" };
+    expect(await resolverComparacion(enCasa, calendarioDemo)).toMatchObject({
+      formaReciente: { local: ["V", "E", "V", "V", "V"] },
+      formaPorLocalia: { local: ["D", "E", "D", "V", "V"] },
+      procedencia: {
+        formaReciente: { local: general },
+        formaPorLocalia: { local: Array(5).fill(segunda) },
+      },
+    });
+    expect(await resolverComparacion(seleccion, calendarioDemo)).toMatchObject({
+      formaReciente: { visitante: ["V", "E", "V", "V", "V"] },
+      formaPorLocalia: { visitante: ["V", "D", "E", "V", "V"] },
+      procedencia: {
+        formaReciente: { visitante: general },
+        formaPorLocalia: { visitante: general },
+      },
+    });
+  },
+);
 
 test.each([
   ["2027-01-08T11:59:59.999Z", []],
@@ -126,7 +161,8 @@ test("solo cuenta el marcador reglamentario de partidos de liga disputados",
       { ...jugado, competicion: "copa" },
       { ...jugado, competicion: "amistoso" },
       { ...jugado, liga: "otra" },
-      { ...jugado, temporada: "2025/26" },
+      { ...jugado, temporada: "2024/25" },
+      { ...jugado, liga: "demo-segunda", temporada: "2025/26" },
       { ...jugado, local: "sierra" },
       { ...jugado, estado: "pendiente" },
       { ...jugado, estado: "aplazado" },

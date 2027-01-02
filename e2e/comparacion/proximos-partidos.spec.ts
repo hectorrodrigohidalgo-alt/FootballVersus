@@ -74,7 +74,9 @@ test("ver el calendario sin elegir clubes y abrir un partido", async ({
   await expect(principal.getByRole("heading", { name: "Partido oficial" }))
     .toBeVisible();
   await verificarEquiposFicha(principal, puerto, sierra);
-  await verificarForma(principal, "Local", ["D", "E", "D", "E"]);
+  const formaPuerto = ["D", "E", "D", "E"];
+  if (Date.now() >= Date.parse("2027-01-23T18:00:00Z")) formaPuerto.push("V");
+  await verificarForma(principal, "Local", formaPuerto);
   await verificarForma(principal, "Visitante", ["D", "V"]);
   await verificarForma(principal, "Local", ["D", "D"], "En casa");
   await verificarForma(principal, "Visitante", ["D"], "Fuera");

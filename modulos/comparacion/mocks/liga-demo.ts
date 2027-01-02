@@ -22,6 +22,16 @@ export const ligaDemo = {
 
 export const edicionDemo = { liga: ligaDemo.id, temporada: ligaDemo.temporada };
 
+const primera = { ...edicionDemo, division: "Primera División" };
+const primeraAnterior = { ...primera, temporada: "2025/26" };
+const segundaAnterior = {
+  liga: "demo-segunda", temporada: "2025/26", division: "Segunda División",
+};
+const anteriorPorClub: Record<string, typeof primera | undefined> = {
+  norte: primeraAnterior, sur: segundaAnterior,
+  puerto: primeraAnterior, sierra: primeraAnterior,
+};
+
 type PartidoDemo = Seleccion & Partido & {
   competicion?: "liga" | "copa" | "amistoso";
   estado: "pendiente" | "aplazado" | "finalizado";
@@ -43,8 +53,11 @@ function conClubes({ id, fecha, jornada, local, visitante }: PartidoDemo) {
 }
 
 export function crearCalendarioDemo(partidos: PartidoDemo[]): Calendario {
+  function habilitada({ liga, temporada }: Edicion) {
+    return liga === ligaDemo.id && temporada === ligaDemo.temporada;
+  }
+
   function deLiga({ liga, temporada }: Edicion) {
-    if (liga !== ligaDemo.id || temporada !== ligaDemo.temporada) return [];
     return partidos.filter((p) =>
       p.liga === liga && p.temporada === temporada &&
       (p.competicion ?? "liga") === "liga"
@@ -52,19 +65,28 @@ export function crearCalendarioDemo(partidos: PartidoDemo[]): Calendario {
   }
 
   function pendientes(edicion: Edicion) {
+    if (!habilitada(edicion)) return [];
     return deLiga(edicion).filter((p) => p.estado === "pendiente");
   }
 
-  function deEquipos(seleccion: Seleccion) {
-    const clubes = [seleccion.local, seleccion.visitante];
-    return deLiga(seleccion).filter((p) =>
-      clubes.includes(p.local) || clubes.includes(p.visitante)
-    );
+  function resultadosDelClub(club: string) {
+    const anterior = anteriorPorClub[club];
+    const ediciones = anterior ? [primera, anterior] : [primera];
+    return ediciones.flatMap((edicion) => deLiga(edicion).flatMap((partido) => {
+      const { id, fecha, local, visitante, marcadorReglamentario } = partido;
+      if ((local !== club && visitante !== club) ||
+        partido.estado !== "finalizado" || !fecha || !marcadorReglamentario) {
+        return [];
+      }
+      return [{
+        ...edicion, id, fecha, local, visitante, marcadorReglamentario,
+      }];
+    }));
   }
 
   return {
     async clubesHabilitados(liga, temporada) {
-      if (liga !== ligaDemo.id || temporada !== ligaDemo.temporada) return [];
+      if (!habilitada({ liga, temporada })) return [];
       return ligaDemo.clubes.map((club) => club.id);
     },
     async proximoPendiente(seleccion) {
@@ -89,20 +111,18 @@ export function crearCalendarioDemo(partidos: PartidoDemo[]): Calendario {
       if (partido) return conClubes(partido);
     },
     async partidosDeEquipos(seleccion) {
-      return deEquipos(seleccion)
-        .filter((p) => p.estado === "pendiente")
+      const clubes = [seleccion.local, seleccion.visitante];
+      return pendientes(seleccion)
+        .filter((p) => clubes.includes(p.local) || clubes.includes(p.visitante))
         .sort(ordenarPartidos)
         .map(conClubes);
     },
     async resultadosDeEquipos(seleccion) {
-      return deEquipos(seleccion).flatMap((partido) => {
-        const { id, fecha, local, visitante, marcadorReglamentario } = partido;
-        if (partido.estado !== "finalizado" || !fecha ||
-          !marcadorReglamentario) {
-          return [];
-        }
-        return [{ id, fecha, local, visitante, marcadorReglamentario }];
-      });
+      if (!habilitada(seleccion)) return { local: [], visitante: [] };
+      return {
+        local: resultadosDelClub(seleccion.local),
+        visitante: resultadosDelClub(seleccion.visitante),
+      };
     },
   };
 }
@@ -121,10 +141,13 @@ function programar(
 
 function finalizado(
   dia: string, local: string, visitante: string,
-  golesLocal: number, golesVisitante: number, diaRecepcion = dia,
+  golesLocal: number, golesVisitante: number,
+  { diaRecepcion = dia, edicion = edicionDemo }: {
+    diaRecepcion?: string; edicion?: Edicion;
+  } = {},
 ): PartidoDemo {
   return {
-    ...edicionDemo,
+    ...edicion,
     id: `demo-${dia}-${local}-${visitante}`,
     local, visitante, fecha: `${dia}T16:00:00Z`,
     competicion: "liga", estado: "finalizado",
@@ -135,16 +158,36 @@ function finalizado(
   };
 }
 
+const enSegunda = { edicion: segundaAnterior };
 export const calendarioDemo = crearCalendarioDemo([
+  finalizado("2026-03-07", "sur", "rio", 0, 1, enSegunda),
+  finalizado("2026-03-14", "valle", "sur", 2, 0, enSegunda),
+  finalizado("2026-03-21", "sur", "bahia", 1, 1, enSegunda),
+  finalizado("2026-03-28", "costa", "sur", 0, 1, enSegunda),
+  finalizado("2026-04-04", "sur", "valle", 0, 2, enSegunda),
+  finalizado("2026-04-11", "bahia", "sur", 2, 1, enSegunda),
+  finalizado("2026-04-18", "sur", "costa", 3, 1, enSegunda),
+  finalizado("2026-04-25", "rio", "sur", 1, 1, enSegunda),
+  finalizado("2026-05-02", "sur", "lago", 2, 0, enSegunda),
+  finalizado("2026-05-09", "lago", "sur", 0, 1, enSegunda),
+  finalizado("2026-05-10", "norte", "central", 1, 0, {
+    edicion: primeraAnterior,
+  }),
   finalizado("2026-10-03", "norte", "sur", 0, 2),
+  finalizado("2026-10-06", "sur", "norte", 2, 1),
   finalizado("2026-10-10", "puerto", "norte", 1, 2),
   finalizado("2026-10-11", "sur", "sierra", 2, 1),
   finalizado("2026-10-17", "norte", "sur", 1, 3),
-  finalizado("2026-10-24", "sur", "norte", 2, 0, "2026-10-25"),
+  finalizado("2026-10-24", "sur", "norte", 2, 0, {
+    diaRecepcion: "2026-10-25",
+  }),
   finalizado("2026-10-31", "norte", "puerto", 1, 1),
   finalizado("2026-10-31", "sierra", "sur", 3, 1),
   finalizado("2026-11-07", "puerto", "norte", 0, 1),
   finalizado("2026-11-08", "sur", "puerto", 0, 0),
+  finalizado("2027-01-20", "sur", "puerto", 1, 2, {
+    diaRecepcion: "2027-01-23",
+  }),
   programar(1, "norte", "sur", "2027-01-15T21:00:00.000Z"),
   programar(2, "puerto", "norte", "2027-01-22T20:00:00.000Z"),
   programar(2, "sur", "sierra", "2027-01-23T18:00:00.000Z"),

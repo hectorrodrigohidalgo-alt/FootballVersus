@@ -9,8 +9,10 @@ const seleccion = {
 };
 const norte = ["V", "D", "D", "E", "V"];
 const sur = ["V", "V", "V", "D", "E"];
-const surEnCasa = ["V", "V", "E"];
-const norteFuera = ["V", "D", "V"];
+const surEnCasa = ["V", "V", "V", "V", "E"];
+const norteFuera = ["D", "V", "D", "V"];
+const porEquipo = { local: expect.any(Array), visitante: expect.any(Array) };
+const procedencia = { formaReciente: porEquipo, formaPorLocalia: porEquipo };
 
 function enviar(body: string) {
   return POST(new Request("http://localhost/api/comparaciones", {
@@ -24,13 +26,54 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+test("cada casilla conserva su procedencia al conocerse el quinto en casa",
+  async () => {
+    vi.useFakeTimers();
+    const corte = Date.parse("2027-01-23T18:00:00Z");
+    const primera = {
+      temporada: "2026/27", division: "Primera División",
+      esDivisionOrigen: false,
+    };
+    const segunda = {
+      temporada: "2025/26", division: "Segunda División",
+      esDivisionOrigen: true,
+    };
+    async function enCasa(visitante: string) {
+      const cruce = { ...seleccion, local: "sur", visitante };
+      const respuesta = await enviar(JSON.stringify(cruce));
+      expect(respuesta.status).toBe(200);
+      const ficha = await respuesta.json();
+      return {
+        resultados: ficha.formaPorLocalia.local,
+        procedencia: ficha.procedencia.formaPorLocalia.local,
+      };
+    }
+    const mixta = {
+      resultados: ["V", "V", "V", "V", "E"],
+      procedencia: [segunda, primera, primera, primera, primera],
+    };
+    vi.setSystemTime(corte - 1);
+    expect(await enCasa("norte")).toEqual(mixta);
+    expect(await enCasa("sierra")).toEqual(mixta);
+    vi.setSystemTime(corte);
+    expect(await enCasa("norte")).toEqual({
+      resultados: ["V", "V", "V", "E", "D"],
+      procedencia: Array(5).fill(primera),
+    });
+    // Sur–Sierra empieza justo cuando se recibe el quinto marcador.
+    expect(await enCasa("sierra")).toEqual(mixta);
+  },
+);
+
 test.each([
   {
     cruce: seleccion,
     tipo: "oficial",
     datos: {
       formaReciente: { local: norte, visitante: sur },
-      formaPorLocalia: { local: ["D", "D", "E"], visitante: ["V", "V", "D"] },
+      formaPorLocalia: {
+        local: ["V", "D", "D", "E"], visitante: ["E", "V", "V", "V", "D"],
+      },
       partidoId: "demo-norte-sur",
       fecha: "2027-01-15T21:00:00.000Z",
     },
@@ -53,10 +96,11 @@ test.each([
     calendarios: { local: ["intruso"] },
     formaReciente: { local: ["D"] },
     formaPorLocalia: { local: ["V"] },
+    procedencia: { formaReciente: "intruso" },
   }));
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({
-    ...cruce, tipo, ...datos,
+    ...cruce, tipo, ...datos, procedencia,
     calendarios: { local: expect.any(Array), visitante: expect.any(Array) },
   });
 });
@@ -71,10 +115,15 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   vi.setSystemTime(new Date(fecha));
   const respuesta = await enviar(cuerpo);
   expect(respuesta.status).toBe(200);
+  const formas = {
+    procedencia,
+    formaReciente: { local: ["V", "V", "D", "E", "D"], visitante: norte },
+    formaPorLocalia: {
+      local: ["V", "V", "V", "E", "D"], visitante: norteFuera,
+    },
+  };
   expect(await respuesta.json()).toEqual({
-    ...cruce,
-    formaReciente: { local: sur, visitante: norte },
-    formaPorLocalia: { local: surEnCasa, visitante: norteFuera },
+    ...cruce, ...formas,
     calendarios: {
       local: [{
         partidoId: "demo-sur-puerto", fecha,
@@ -94,9 +143,7 @@ test("la simulación usa el reloj del servidor en cada consulta", async () => {
   vi.setSystemTime(new Date(Date.parse(fecha) + 1));
   const posterior = await enviar(cuerpo);
   expect(await posterior.json()).toEqual({
-    ...cruce, calendarios: { local: [], visitante: [] },
-    formaReciente: { local: sur, visitante: norte },
-    formaPorLocalia: { local: surEnCasa, visitante: norteFuera },
+    ...cruce, ...formas, calendarios: { local: [], visitante: [] },
   });
 });
 
@@ -108,6 +155,7 @@ test("abre el último cruce sin fecha como oficial", async () => {
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toEqual({
     ...cruce, tipo: "oficial", partidoId: "demo-puerto-sierra", fecha: null,
+    procedencia,
     formaReciente: { local: ["D", "E", "D", "E"], visitante: ["D", "V"] },
     formaPorLocalia: { local: ["D", "D"], visitante: ["D"] },
     calendarios: { local: [], visitante: [] },

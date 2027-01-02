@@ -250,7 +250,7 @@ En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, s
 |---|---|---|
 | 10 | Como aficionado, quiero ver la forma reciente de cada club para saber cómo llega. | Veo la secuencia de victorias, empates y derrotas de sus últimos cinco partidos oficiales de liga finalizados y disponibles al corte, usando el marcador en tiempo reglamentario. [Ver criterios](#hu-10-ver-la-forma-reciente-de-cada-club) |
 | 11 | Como aficionado, quiero distinguir el rendimiento en casa y fuera para valorar la localía. | La ficha toma los últimos cinco en casa del local y los últimos cinco fuera del visitante. Una salida reciente del local puede cambiar su forma general sin cambiar su muestra en casa. [Ver criterios](#hu-11-distinguir-el-rendimiento-en-casa-y-fuera) |
-| 12 | Como aficionado, quiero saber cuándo se usan partidos de la temporada anterior. | Cada muestra se completa por separado y muestra el aporte de cada temporada y división, incluida la de origen de un ascendido. Con cuatro partidos en casa se usa uno anterior. Al terminar el quinto en casa, la siguiente ficha retira ese aviso. |
+| 12 | Como aficionado, quiero saber cuándo se usan partidos de la temporada anterior. | Cada muestra se completa por separado y muestra el aporte de cada temporada y división. Un borde violeta identifica cada partido jugado en la división de origen de un ascendido. Con cuatro partidos en casa se usa uno anterior. Cuando se conoce el quinto resultado en casa, la siguiente ficha retira ese aviso. [Ver criterios](#hu-12-saber-cuándo-se-usan-partidos-de-la-temporada-anterior) |
 | 13 | Como aficionado, quiero saber por qué falta un pronóstico cuando hay poco historial. | La ficha identifica la muestra incompleta, muestra su conteo y los marcadores disponibles e indica «Pronóstico pendiente por historial insuficiente». Ambos calendarios siguen visibles. |
 | 14 | Como aficionado, quiero revisar los partidos utilizados para comprobar los antecedentes. | «Ver partidos utilizados» muestra fecha, temporada, división, rival, localía y marcador de cada encuentro de la muestra elegida. |
 | 15 | Como aficionado, quiero comparar los puntos y goles por partido de ambos clubes. | Puedo reproducir los puntos por partido y los promedios de goles a favor y en contra a partir de los marcadores visibles. |
@@ -291,6 +291,27 @@ En la ficha de Unión Sierra contra Atlético Norte del 13 de febrero de 2027, s
 - Verificar con Vitest la selección de las muestras con partidos en casa y fuera intercalados, incluida una salida reciente del local. Comprobar con Playwright que la ficha oficial y la hipotética muestran la secuencia correspondiente a cada club.
 
 **Fuera de alcance.** Completar las muestras con partidos de la temporada anterior corresponde a la HU 12. El aviso de historial insuficiente y el detalle de los partidos utilizados corresponden a las HU 13 y 14.
+
+### HU 12. Saber cuándo se usan partidos de la temporada anterior
+
+**Criterios de aceptación**
+
+- [x] **CA-01 · Cuatro en Primera y uno en Segunda.** **Dado** un recién ascendido con cuatro resultados en casa en Primera disponibles al corte, **cuando** abro una ficha oficial o hipotética con ese club como local, **entonces** «En casa» empieza con su último partido en casa de la temporada pasada en Segunda y continúa con los cuatro actuales. Solo la primera casilla lleva borde violeta. Bajo la secuencia leo «4 de 2026/27 en Primera División y 1 de 2025/26 en Segunda División».
+- [x] **CA-02 · Quinto resultado en casa.** **Cuando** el corte de la siguiente ficha incluye el quinto marcador en casa en Primera, **entonces** «En casa» muestra los cinco actuales y desaparece el aviso de esa muestra. Una ficha con corte anterior a ese resultado conserva el reparto de cuatro y uno.
+- [x] **CA-03 · Muestras independientes.** **Dado** que el ascendido solo ha debutado fuera y tiene historial suficiente en Segunda, **cuando** lo elijo como local, **entonces** su forma general incluye el debut y cuatro partidos anteriores, mientras que «En casa» muestra cinco casillas con borde violeta y el texto «5 de 2025/26 en Segunda División». Si lo elijo como visitante, «Fuera» incluye el debut y sus cuatro últimas salidas en Segunda.
+- [x] **CA-04 · Club que permaneció en Primera.** **Cuando** una muestra usa partidos de dos temporadas en Primera, **entonces** veo cuánto aporta cada temporada, ambas identificadas como Primera División. Todas las casillas conservan el borde habitual.
+- [x] **CA-05 · Lectura de la marca.** **Cuando** una o más casillas llevan borde violeta, **entonces** veo una sola leyenda en la ficha («Borde violeta · Partido en la división de origen»). Cada casilla conserva la letra y el fondo de su resultado. Con un lector de pantalla puedo identificar resultado, división y temporada, por ejemplo «Victoria, Segunda División, temporada 2025/26».
+- [x] **CA-06 · Historial breve.** **Dado** que las dos temporadas juntas aportan menos de cinco encuentros elegibles, **cuando** consulto esa muestra, **entonces** veo los resultados disponibles. Si entra un partido anterior, el desglose cuenta exactamente los encuentros visibles.
+
+**Plan de implementación**
+
+- Añadir temporada y división a `ResultadoLiga`. En la demo, registrar la edición actual y la inmediatamente anterior de un ascendido y de un club que permaneció en Primera, con un identificador estable por club. Ampliar `resultadosDeEquipos` para consultar los encuentros oficiales de liga finalizados en las ediciones correspondientes a cada equipo.
+- En `calcularFormaReciente`, aplicar el corte de la ficha y seleccionar por separado la forma general de ambos clubes, «En casa» del local y «Fuera» del visitante. Priorizar los resultados actuales y completar hasta cinco con los más recientes de la edición anterior que cumplan la misma condición.
+- Conservar las secuencias V/E/D del contrato de comparación y añadir `procedencia`, organizada por muestra y equipo. Obtener cada resultado y sus datos de temporada, división y pertenencia a la división de origen de la misma lista ordenada del partido más antiguo al más reciente.
+- En `FormaReciente`, usar esa procedencia para marcar cada casilla y calcular el desglose cuando haya encuentros de la temporada pasada. Mostrar la leyenda compartida si alguna de las cuatro muestras contiene una marca.
+- Fijar el reloj en Vitest y comprobar el corte y la correspondencia entre casilla y procedencia en el servicio y en `POST /api/comparaciones`, incluso con resultados V/E/D consecutivos iguales. Con Playwright, verificar en ambas fichas la posición de las marcas, sus nombres accesibles, la leyenda y la retirada del aviso al pasar de cuatro a cinco. Ejecutar la regresión, la comprobación de tipos, el análisis estático y la compilación.
+
+**Fuera de alcance.** El aviso de pronóstico pendiente (HU 13), el detalle de los partidos utilizados (HU 14) y la integración con datos reales.
 
 ## 4. Conectar datos reales y mantenerlos al día
 
